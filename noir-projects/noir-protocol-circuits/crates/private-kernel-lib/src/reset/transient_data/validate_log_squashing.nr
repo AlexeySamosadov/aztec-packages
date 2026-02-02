@@ -122,8 +122,8 @@ pub fn validate_log_squashing<let LogsLen: u32, let SquashingHintsLen: u32, let 
             //
             // While it is unlikely that an app would want to retain a log linked to a discarded note hash, or discard
             // a log while its note hash is kept, it is still a valid scenario that must be handled.
-            let is_note_hash_revertible = hinted_squashed_note_hash.counter() >= split_counter;
-            let is_log_revertible = log.counter() >= split_counter;
+            let is_note_hash_revertible = hinted_squashed_note_hash.counter() > split_counter;
+            let is_log_revertible = log.counter() > split_counter;
             assert_eq(
                 is_note_hash_revertible,
                 is_log_revertible,
