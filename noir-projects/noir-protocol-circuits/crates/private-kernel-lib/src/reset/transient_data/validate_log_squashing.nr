@@ -654,11 +654,11 @@ mod tests {
     fn fails_squashed_non_revertible_log_with_revertible_note_hash() {
         let mut builder = TransientDataFixtureBuilder::new();
 
-        builder.add_logs([PrivateLogData { log: mock_log(101), note_hash_counter: 6 }.count(5)]);
+        builder.add_logs([PrivateLogData { log: mock_log(101), note_hash_counter: 7 }.count(5)]);
 
-        builder.add_note_hashes([Counted::new(11, 6)]);
+        builder.add_note_hashes([Counted::new(11, 7)]);
 
-        builder.add_nullifiers([Nullifier { value: 505, note_hash: 11 }.count(7)]);
+        builder.add_nullifiers([Nullifier { value: 505, note_hash: 11 }.count(8)]);
 
         builder.add_squashing_hint(0, 0);
 
@@ -672,9 +672,9 @@ mod tests {
     fn succeeds_squashed_revertible_log_with_revertible_note_hash() {
         let mut builder = TransientDataFixtureBuilder::new();
 
-        builder.add_logs([PrivateLogData { log: mock_log(101), note_hash_counter: 1 }.count(5)]);
+        builder.add_logs([PrivateLogData { log: mock_log(101), note_hash_counter: 2 }.count(5)]);
 
-        builder.add_note_hashes([Counted::new(11, 1)]);
+        builder.add_note_hashes([Counted::new(11, 2)]);
 
         builder.add_nullifiers([Nullifier { value: 505, note_hash: 11 }.count(7)]);
 
@@ -690,7 +690,7 @@ mod tests {
     fn fails_squashed_revertible_log_with_non_revertible_note_hash() {
         let mut builder = TransientDataFixtureBuilder::new();
 
-        builder.add_logs([PrivateLogData { log: mock_log(101), note_hash_counter: 1 }.count(10)]);
+        builder.add_logs([PrivateLogData { log: mock_log(101), note_hash_counter: 1 }.count(13)]);
 
         builder.add_note_hashes([Counted::new(11, 1)]);
 

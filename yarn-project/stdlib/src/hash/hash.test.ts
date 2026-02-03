@@ -12,6 +12,7 @@ import {
   computePublicDataTreeLeafSlot,
   computePublicDataTreeValue,
   computeSecretHash,
+  computeSiloedPrivateLogFirstField,
   computeUniqueNoteHash,
   computeVarArgsHash,
   siloNoteHash,
@@ -21,32 +22,75 @@ import {
 describe('hash', () => {
   setupCustomSnapshotSerializers(expect);
 
-  it('computes note hash nonce', async () => {
-    const nullifierZero = new Fr(123n);
-    const noteHashIndex = 456;
-    const res = await computeNoteHashNonce(nullifierZero, noteHashIndex);
-    expect(res).toMatchSnapshot();
-  });
+  it('computes unique siloed note hash', async () => {
+    const innerNoteHash = new Fr(1);
+    const contractAddress = new AztecAddress(new Fr(2));
+    const firstNullifier = new Fr(3);
+    const noteIndexInTx = 4;
 
-  it('computes unique note hash', async () => {
-    const noteNonce = new Fr(123n);
-    const noteHash = new Fr(456);
-    const res = await computeUniqueNoteHash(noteNonce, noteHash);
-    expect(res).toMatchSnapshot();
-  });
+    const siloedNoteHash = await siloNoteHash(contractAddress, innerNoteHash);
+    expect(siloedNoteHash.toString()).toMatchInlineSnapshot(
+      '"0x25c6e1ff11ebe8712f6679c1e233747cef0764134ebbd5b4be7ef86361b65678"',
+    );
 
-  it('computes siloed note hash', async () => {
-    const contractAddress = new AztecAddress(new Fr(123n).toBuffer());
-    const uniqueNoteHash = new Fr(456);
-    const res = await siloNoteHash(contractAddress, uniqueNoteHash);
-    expect(res).toMatchSnapshot();
+    const noteNonce = await computeNoteHashNonce(firstNullifier, noteIndexInTx);
+    expect(noteNonce.toString()).toMatchInlineSnapshot(
+      '"0x00d1822a50401fa018b1a750791853d7064ed6693569287c1273072c6fee5988"',
+    );
+
+    const uniqueSiloedNoteHash = await computeUniqueNoteHash(noteNonce, siloedNoteHash);
+    expect(uniqueSiloedNoteHash.toString()).toMatchInlineSnapshot(
+      '"0x231280391fd4b3cf3f777c3c25989e4c1ff363cc4c9632d9ba768fbecda8fca4"',
+    );
+
+    // Run with AZTEC_GENERATE_TEST_DATA=1 to update noir test data
+    updateInlineTestData(
+      'noir-projects/noir-protocol-circuits/crates/types/src/hash.nr',
+      'siloed_note_hash_from_ts',
+      siloedNoteHash.toString(),
+    );
+    updateInlineTestData(
+      'noir-projects/noir-protocol-circuits/crates/types/src/hash.nr',
+      'note_hash_nonce_from_ts',
+      noteNonce.toString(),
+    );
+    updateInlineTestData(
+      'noir-projects/noir-protocol-circuits/crates/types/src/hash.nr',
+      'unique_siloed_note_hash_from_ts',
+      uniqueSiloedNoteHash.toString(),
+    );
   });
 
   it('computes siloed nullifier', async () => {
-    const contractAddress = new AztecAddress(new Fr(123n).toBuffer());
+    const contractAddress = new AztecAddress(new Fr(123));
     const innerNullifier = new Fr(456);
     const res = await siloNullifier(contractAddress, innerNullifier);
-    expect(res).toMatchSnapshot();
+    expect(res.toString()).toMatchInlineSnapshot(
+      '"0x01438daee7b451550624e494a5e031936f8992f20997330ea6cfc51e785fd266"',
+    );
+
+    // Run with AZTEC_GENERATE_TEST_DATA=1 to update noir test data
+    updateInlineTestData(
+      'noir-projects/noir-protocol-circuits/crates/types/src/hash.nr',
+      'siloed_nullifier_from_ts',
+      res.toString(),
+    );
+  });
+
+  it('computes siloed private log first field', async () => {
+    const contractAddress = new AztecAddress(new Fr(123));
+    const field = new Fr(456);
+    const res = await computeSiloedPrivateLogFirstField(contractAddress, field);
+    expect(res.toString()).toMatchInlineSnapshot(
+      '"0x1610068a41b0e11b976780200c15b2e5b1538182def234b2197a38db81b2a322"',
+    );
+
+    // Run with AZTEC_GENERATE_TEST_DATA=1 to update noir test data
+    updateInlineTestData(
+      'noir-projects/noir-protocol-circuits/crates/types/src/hash.nr',
+      'siloed_private_log_first_field_from_ts',
+      res.toString(),
+    );
   });
 
   it('computes public data tree value', () => {
@@ -94,6 +138,27 @@ describe('hash', () => {
     // console.log("hash", hash);
   });
 
+  it('empty L2ToL1Message siloing matches Noir', () => {
+    const nonEmptyHash = computeL2ToL1MessageHash({
+      l2Sender: AztecAddress.fromField(new Fr(0)),
+      l1Recipient: EthAddress.fromField(new Fr(0)),
+      content: new Fr(0),
+      rollupVersion: new Fr(0),
+      chainId: new Fr(0),
+    });
+
+    expect(nonEmptyHash.toString()).toMatchInlineSnapshot(
+      `"0x003b18c58c739716e76429634a61375c45b3b5cd470c22ab6d3e14cee23dd992"`,
+    );
+
+    // Run with AZTEC_GENERATE_TEST_DATA=1 to update noir test data
+    updateInlineTestData(
+      'noir-projects/noir-protocol-circuits/crates/types/src/hash.nr',
+      'empty_l2_to_l1_msg_hash_from_ts',
+      nonEmptyHash.toString(),
+    );
+  });
+
   it('L2ToL1Message siloing matches Noir', () => {
     const nonEmptyHash = computeL2ToL1MessageHash({
       l2Sender: AztecAddress.fromField(new Fr(3)),
@@ -110,7 +175,7 @@ describe('hash', () => {
     // Run with AZTEC_GENERATE_TEST_DATA=1 to update noir test data
     updateInlineTestData(
       'noir-projects/noir-protocol-circuits/crates/types/src/hash.nr',
-      'hash_from_typescript',
+      'l2_to_l1_msg_hash_from_ts',
       nonEmptyHash.toString(),
     );
   });
