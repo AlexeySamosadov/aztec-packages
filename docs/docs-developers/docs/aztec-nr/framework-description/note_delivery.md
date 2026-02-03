@@ -41,14 +41,33 @@ Aztec provides three delivery modes that offer different tradeoffs between cost,
 
 **Fully offchain delivery with no guarantees.**
 
-This method uses unconstrained encryption with offchain delivery. It must be delivered through custom offchain infrastructure (e.g., cloud storage, peer-to-peer, QR codes). The PXE cannot automatically discover these messages - the application must handle delivery.
+This delivery method encrypts messages without constraints and emits them via an oracle call as offchain effects, rather than through the protocol's log stream (which would post data to Ethereum blobs). With offchain delivery, you must manually handle both message transmission and processing.
+
+#### How It Works
+
+Offchain messages bypass Aztec's default private log infrastructure entirely:
+
+1. **Message emission**: The contract encrypts the message (without constraints) and emits it via an oracle call. This creates an "offchain effect" that is included in the transaction but not posted to L1.
+
+2. **Manual extraction**: When the transaction is sent, you must extract the offchain message from the transaction's offchain effects (available via `provenTx.offchainEffects` in aztec.js).
+
+3. **Manual delivery**: You deliver the message through your own channel - Signal, cloud storage, QR codes, peer-to-peer networks, etc.
+
+4. **Manual processing**: The recipient calls `process_message` on the target contract (as an unconstrained function), passing the ciphertext and message context. This decrypts the message and processes it (e.g., adding notes to the PXE database).
+
+The PXE cannot automatically discover offchain messages during private state sync because they are not in the log stream that nodes load from Ethereum blobs. **You are responsible for implementing both the delivery mechanism and ensuring the recipient processes the message.**
+
+#### When to Use
 
 - **Use when:** The sender is incentivized to deliver correctly (e.g., sending to yourself, payment for goods/services where recipient must receive the note to complete the transaction)
-- **Costs:** Zero transaction fees, zero proving time overhead
+- **Costs:** Zero transaction fees (no blob space), zero proving time overhead
 - **Guarantees:** None. The sender can fail to deliver or deliver incorrect content
 - **Privacy:** Maximum. No onchain data is emitted
 
-**Example use cases:**
+This is expected to be the most common delivery method when you don't need constrained delivery guarantees, as it completely eliminates blob space costs.
+
+#### Example Use Cases
+
 - Change notes when transferring tokens (you're sending to yourself)
 - Payments where the recipient won't provide goods/services without the note
 - Messages to local accounts controlled by the sender
@@ -59,6 +78,30 @@ This method uses unconstrained encryption with offchain delivery. It must be del
 self.storage.balances.at(sender).add(change_amount)
     .deliver(MessageDelivery.OFFCHAIN);
 ```
+
+#### JavaScript Implementation
+
+When using offchain delivery, extract and manually deliver messages in your application:
+
+```typescript
+// Send transaction and get offchain effects
+const provenTx = await wallet.prove(contract.methods.transfer(...));
+const { txHash } = await provenTx.send();
+
+// Extract offchain message
+const offchainEffects = provenTx.offchainEffects;
+const ciphertext = offchainEffects[0].data.slice(2); // Skip identifier and recipient
+
+// Deliver via your chosen channel (e.g., send to recipient via Signal, cloud storage, etc.)
+await deliverViaMyChannel(ciphertext, recipient);
+
+// Recipient processes the message
+const txEffect = await aztecNode.getTxEffect(txHash);
+const messageContext = MessageContext.fromTxEffectAndRecipient(txEffect, recipient);
+await contract.methods.process_message(ciphertext, messageContext.toNoirStruct()).simulate();
+```
+
+See the [aztec.js documentation](../../../../aztecjs/main.md) for more details on accessing transaction effects.
 
 ### `MessageDelivery.ONCHAIN_UNCONSTRAINED`
 
