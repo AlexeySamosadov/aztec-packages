@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1770076702333,
+  "lastUpdate": 1770102743908,
   "repoUrl": "https://github.com/AztecProtocol/aztec-packages",
   "entries": {
     "Aztec Benchmarks": [
@@ -484191,6 +484191,568 @@ window.BENCHMARK_DATA = {
           {
             "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/mempool/tx_mined_delay_p50",
             "value": 40000,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/mempool/tx_mined_delay_p95",
+            "value": 60000,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/mempool/attestation_mined_delay_p50",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/mempool/attestation_mined_delay_p95",
+            "value": 0,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "danielntmd",
+            "username": "danielntmd",
+            "email": "162406516+danielntmd@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "d5ed41ce404450a17b8c15340482c4461acd5c63",
+          "message": "chore: deflake scenario test and fix cleanup on ci (#20115)\n\n- replaces the previous sleeps with checks for pending block and node\nreadiness\n- fixes the ci release cleanup flow",
+          "timestamp": "2026-02-02T23:22:13Z",
+          "url": "https://github.com/AztecProtocol/aztec-packages/commit/d5ed41ce404450a17b8c15340482c4461acd5c63"
+        },
+        "date": 1770102650443,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/high_value_0.1tps/avg_inclusion",
+            "value": 54.81132075471698,
+            "unit": "s"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/high_value_0.1tps/median_inclusion",
+            "value": 49,
+            "unit": "s"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/high_value_0.1tps/p99_inclusion",
+            "value": 141,
+            "unit": "s"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/p2p_gossip_latency/tx/p50",
+            "value": 271.06353591160223,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/p2p_gossip_latency/tx/p95",
+            "value": 483.9433701657458,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/p2p_gossip_latency/block_proposal/p50",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/p2p_gossip_latency/block_proposal/p95",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/p2p_gossip_latency/checkpoint_proposal/p50",
+            "value": 14.642857142857142,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/p2p_gossip_latency/checkpoint_proposal/p95",
+            "value": 27.874999999999986,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/p2p_gossip_latency/checkpoint_attestation/p50",
+            "value": 66.95121951219512,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/p2p_gossip_latency/checkpoint_attestation/p95",
+            "value": 217.46268656716416,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/attestation_latency/p50",
+            "value": 1750,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/attestation_latency/p95",
+            "value": 2425,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/attestation/success_count",
+            "value": 1716,
+            "unit": "count"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/attestation/failed_bad_proposal_count",
+            "value": 0,
+            "unit": "count"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/attestation/failed_node_issue_count",
+            "value": 0,
+            "unit": "count"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/attestation/success_ratio",
+            "value": 1,
+            "unit": "ratio"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/req_resp/txs_requested_fraction",
+            "value": 0,
+            "unit": "ratio"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/req_resp/delay_p50",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/req_resp/delay_p95",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/peers/avg_count",
+            "value": 0,
+            "unit": "peers"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/peers/connection_duration_p50",
+            "value": null,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/peers/connection_duration_p95",
+            "value": null,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/mempool/tx_mined_delay_p50",
+            "value": 45588.23529411765,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/mempool/tx_mined_delay_p95",
+            "value": 60000,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/mempool/attestation_mined_delay_p50",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_5_high_0_1/mempool/attestation_mined_delay_p95",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/high_value_0.1tps/avg_inclusion",
+            "value": 53.779661016949156,
+            "unit": "s"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/high_value_0.1tps/median_inclusion",
+            "value": 50,
+            "unit": "s"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/high_value_0.1tps/p99_inclusion",
+            "value": 138,
+            "unit": "s"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/p2p_gossip_latency/tx/p50",
+            "value": 321.09079445145017,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/p2p_gossip_latency/tx/p95",
+            "value": 497.9981084489282,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/p2p_gossip_latency/block_proposal/p50",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/p2p_gossip_latency/block_proposal/p95",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/p2p_gossip_latency/checkpoint_proposal/p50",
+            "value": 11.875,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/p2p_gossip_latency/checkpoint_proposal/p95",
+            "value": 19.187499999999996,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/p2p_gossip_latency/checkpoint_attestation/p50",
+            "value": 73.5,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/p2p_gossip_latency/checkpoint_attestation/p95",
+            "value": 229.09952606635068,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/attestation_latency/p50",
+            "value": 3750,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/attestation_latency/p95",
+            "value": 4875,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/attestation/success_count",
+            "value": 2900,
+            "unit": "count"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/attestation/failed_bad_proposal_count",
+            "value": 0,
+            "unit": "count"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/attestation/failed_node_issue_count",
+            "value": 0,
+            "unit": "count"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/attestation/success_ratio",
+            "value": 1,
+            "unit": "ratio"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/req_resp/txs_requested_fraction",
+            "value": 0,
+            "unit": "ratio"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/req_resp/delay_p50",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/req_resp/delay_p95",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/peers/avg_count",
+            "value": 0,
+            "unit": "peers"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/peers/connection_duration_p50",
+            "value": null,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/peers/connection_duration_p95",
+            "value": null,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/mempool/tx_mined_delay_p50",
+            "value": 49230.769230769234,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/mempool/tx_mined_delay_p95",
+            "value": 60000,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/mempool/attestation_mined_delay_p50",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_1_high_0_1/mempool/attestation_mined_delay_p95",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/high_value_0.1tps/avg_inclusion",
+            "value": 129.8679245283019,
+            "unit": "s"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/high_value_0.1tps/median_inclusion",
+            "value": 94,
+            "unit": "s"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/high_value_0.1tps/p99_inclusion",
+            "value": 356,
+            "unit": "s"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/p2p_gossip_latency/tx/p50",
+            "value": 257.7433628318584,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/p2p_gossip_latency/tx/p95",
+            "value": 483.7389380530973,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/p2p_gossip_latency/block_proposal/p50",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/p2p_gossip_latency/block_proposal/p95",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/p2p_gossip_latency/checkpoint_proposal/p50",
+            "value": 41.81818181818182,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/p2p_gossip_latency/checkpoint_proposal/p95",
+            "value": 57.49999999999999,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/p2p_gossip_latency/checkpoint_attestation/p50",
+            "value": 63.103448275862064,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/p2p_gossip_latency/checkpoint_attestation/p95",
+            "value": 222.92207792207796,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/attestation_latency/p50",
+            "value": null,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/attestation_latency/p95",
+            "value": null,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/attestation/success_count",
+            "value": 528,
+            "unit": "count"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/attestation/failed_bad_proposal_count",
+            "value": 0,
+            "unit": "count"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/attestation/failed_node_issue_count",
+            "value": 0,
+            "unit": "count"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/attestation/success_ratio",
+            "value": 1,
+            "unit": "ratio"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/req_resp/txs_requested_fraction",
+            "value": 0,
+            "unit": "ratio"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/req_resp/delay_p50",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/req_resp/delay_p95",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/peers/avg_count",
+            "value": 0,
+            "unit": "peers"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/peers/connection_duration_p50",
+            "value": null,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/peers/connection_duration_p95",
+            "value": null,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/mempool/tx_mined_delay_p50",
+            "value": 60000,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/mempool/tx_mined_delay_p95",
+            "value": 60000,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/mempool/attestation_mined_delay_p50",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_1_high_0_1/mempool/attestation_mined_delay_p95",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/high_value_0.1tps/avg_inclusion",
+            "value": 47,
+            "unit": "s"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/high_value_0.1tps/median_inclusion",
+            "value": 46,
+            "unit": "s"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/high_value_0.1tps/p99_inclusion",
+            "value": 82,
+            "unit": "s"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/p2p_gossip_latency/tx/p50",
+            "value": 294.8529411764706,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/p2p_gossip_latency/tx/p95",
+            "value": 480.80882352941177,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/p2p_gossip_latency/block_proposal/p50",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/p2p_gossip_latency/block_proposal/p95",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/p2p_gossip_latency/checkpoint_proposal/p50",
+            "value": 11.25,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/p2p_gossip_latency/checkpoint_proposal/p95",
+            "value": 129.99999999999986,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/p2p_gossip_latency/checkpoint_attestation/p50",
+            "value": 59.79729729729729,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/p2p_gossip_latency/checkpoint_attestation/p95",
+            "value": 213.66197183098586,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/attestation_latency/p50",
+            "value": null,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/attestation_latency/p95",
+            "value": null,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/attestation/success_count",
+            "value": 1100,
+            "unit": "count"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/attestation/failed_bad_proposal_count",
+            "value": 0,
+            "unit": "count"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/attestation/failed_node_issue_count",
+            "value": 0,
+            "unit": "count"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/attestation/success_ratio",
+            "value": 1,
+            "unit": "ratio"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/req_resp/txs_requested_fraction",
+            "value": 0,
+            "unit": "ratio"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/req_resp/delay_p50",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/req_resp/delay_p95",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/peers/avg_count",
+            "value": 0,
+            "unit": "peers"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/peers/connection_duration_p50",
+            "value": null,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/peers/connection_duration_p95",
+            "value": null,
+            "unit": "ms"
+          },
+          {
+            "name": "yarn-project/end-to-end/scenario/low_0_2_high_0_1/mempool/tx_mined_delay_p50",
+            "value": 33750.00000000001,
             "unit": "ms"
           },
           {
