@@ -71,7 +71,7 @@ This is expected to be the most common delivery method when you don't need const
 - Change notes when transferring tokens (you're sending to yourself)
 - Payments where the recipient won't provide goods/services without the note
 - Messages to local accounts controlled by the sender
-- Game state updates to a server that requires them
+- Low-value use-cases like delivering game state updates to a game server
 
 ```rust
 // Change note - sender is motivated to deliver to themselves
