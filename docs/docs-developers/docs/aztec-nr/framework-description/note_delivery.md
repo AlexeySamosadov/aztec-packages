@@ -115,7 +115,7 @@ See the [aztec.js documentation](../../../../aztecjs/main.md) for more details o
 **Example use cases:**
 - Escrow deposits where recipient won't proceed without receiving the note
 - Scenarios where sender cannot contact recipient offchain
-- When you want automatic backup without offchain responsibility
+- When you want automatic backup without needing to implement it yourself
 
 ```rust
 // Minting to an admin who controls the contract
