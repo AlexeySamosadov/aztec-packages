@@ -199,7 +199,7 @@ self.storage.balances.at(owner).add(amount)
 
 **Use cases:**
 - Compliance/auditing requirements where third parties need visibility
-- Game servers that track all note creation
+- Game servers that track all note creation and then quickly serve you the game state (results in better UX)
 - Analytics or monitoring services
 
 ## Code Examples
