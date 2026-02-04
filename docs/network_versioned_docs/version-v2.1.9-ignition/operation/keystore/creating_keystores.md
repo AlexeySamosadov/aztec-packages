@@ -34,7 +34,7 @@ bash -i <(curl -sL https://install.aztec.network)
 Then install the correct version for the current network:
 
 ```bash
-aztec-up 2.1.7
+aztec-up 2.1.9
 ```
 
 Verify your CLI installation:
