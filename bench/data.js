@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1770024377329,
+  "lastUpdate": 1770194289192,
   "repoUrl": "https://github.com/AztecProtocol/aztec-packages",
   "entries": {
     "Aztec Benchmarks": [
@@ -257,6 +257,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "spartan/ci/network_deploy/aztec_infra",
             "value": 98,
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "adam.domurad@gmail.com",
+            "name": "ludamad",
+            "username": "ludamad"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "cf2aaf0f902ea7d57561f93c933c1aa8357d5b98",
+          "message": "fix: another hotfix to deploy_rollup_upgrade.sh (#20151)\n\nChange default value of SPONSORED_FPC from false to true. This was addressing review feedback, but we can't really change the default here without changing it everywhere as this shouldn't change the interpretation of our env file.",
+          "timestamp": "2026-02-04T02:22:02Z",
+          "tree_id": "8057b6f9edadc84c58f40a9423269e03f9cea54b",
+          "url": "https://github.com/AztecProtocol/aztec-packages/commit/cf2aaf0f902ea7d57561f93c933c1aa8357d5b98"
+        },
+        "date": 1770194195267,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "spartan/ci/network_deploy/total",
+            "value": 435,
+            "unit": "seconds"
+          },
+          {
+            "name": "spartan/ci/network_deploy/eth_devnet",
+            "value": 109,
+            "unit": "seconds"
+          },
+          {
+            "name": "spartan/ci/network_deploy/rollup_contracts",
+            "value": 104,
+            "unit": "seconds"
+          },
+          {
+            "name": "spartan/ci/network_deploy/aztec_infra",
+            "value": 214,
             "unit": "seconds"
           }
         ]
