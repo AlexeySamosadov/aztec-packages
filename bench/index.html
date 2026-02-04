@@ -949,8 +949,8 @@
 
             // Add consolidated stacked chart entries
             stackedGroups.forEach((groupItems, groupName) => {
+              const group = groupItems[0].group;
               const parts = groupName.split("/");
-              const group = parts.slice(0, -1).join("/") || "Ungrouped";
               const chartName = parts[parts.length - 1];
               regularItems.push({
                 group,
