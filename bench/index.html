@@ -740,7 +740,8 @@
             }
           }
 
-          // Renders a stacked area chart combining multiple component series.
+          // Renders a multi-line chart combining multiple related series on one graph.
+          // Each series gets its own colored line with a legend label.
           function renderStackedGraph(parent, name, stackedItems, fullKey) {
             const isDark = document.body.classList.contains("dark-theme");
             const textColor = isDark ? "#e0e0e0" : "#4a4a4a";
@@ -751,8 +752,11 @@
               grid.className = "benchmark-graphs";
               parent.appendChild(grid);
             }
+            // Use full-width container for grouped charts (they have many legend entries)
             const container = document.createElement("div");
             container.className = "chart-container";
+            container.style.gridColumn = "1 / -1";
+            container.style.minHeight = "400px";
             grid.appendChild(container);
 
             const canvas = document.createElement("canvas");
@@ -775,45 +779,73 @@
 
             const labels = commitOrder.map((id) => id.slice(0, 7));
 
-            // Color palette
+            // Distinct color palette for overlaid lines
             const colors = [
-              "#4a90e2", "#e24a4a", "#4ae24a", "#e2c94a", "#9b59b6",
-              "#1abc9c", "#e67e22", "#3498db", "#e74c3c", "#2ecc71",
+              "#e24a4a", "#4a90e2", "#2ecc71", "#e2c94a", "#9b59b6",
+              "#1abc9c", "#e67e22", "#3498db", "#e74c3c", "#27ae60",
               "#f39c12", "#8e44ad", "#16a085", "#d35400", "#2980b9",
-              "#c0392b", "#27ae60", "#f1c40f", "#7d3c98", "#148f77",
-              "#d68910", "#2471a3", "#a93226", "#229954", "#d4ac0d",
+              "#c0392b", "#f1c40f", "#7d3c98", "#148f77", "#d68910",
+              "#2471a3", "#a93226", "#229954", "#d4ac0d", "#4ae24a",
             ];
 
-            const datasets = stackedItems.map((item, i) => {
+            // Sort: put total_ms first (thicker line), then rest alphabetically
+            const sorted = [...stackedItems].sort((a, b) => {
+              const aName = a.fullKey.split("/").pop();
+              const bName = b.fullKey.split("/").pop();
+              if (aName === "total_ms") return -1;
+              if (bName === "total_ms") return 1;
+              return aName.localeCompare(bName);
+            });
+
+            const datasets = sorted.map((item, i) => {
               const color = colors[i % colors.length];
               const metricName = item.fullKey.split("/").pop();
+              const isTotal = metricName === "total_ms";
               const valueMap = new Map();
               item.benches.forEach((entry) => {
                 valueMap.set(entry.commit.id, entry.bench.value);
               });
-              const data = commitOrder.map((id) => valueMap.get(id) || 0);
+              const data = commitOrder.map((id) => valueMap.get(id) ?? null);
               return {
                 label: metricName,
                 data,
-                backgroundColor: color + "80",
-                borderColor: color,
-                fill: true,
-                borderWidth: 1,
+                borderColor: isTotal ? "#ffffff" : color,
+                backgroundColor: isTotal ? "rgba(255,255,255,0.1)" : color + "20",
+                borderWidth: isTotal ? 3 : 2,
+                borderDash: isTotal ? [6, 3] : [],
+                pointRadius: isTotal ? 4 : 2,
+                pointBackgroundColor: isTotal ? "#ffffff" : color,
+                fill: false,
+                spanGaps: true,
               };
             });
 
-            const unit =
-              stackedItems[0]?.benches[0]?.bench?.unit || "ms";
+            const unit = stackedItems[0]?.benches[0]?.bench?.unit || "ms";
 
             const chart = new Chart(canvas, {
               type: "line",
               data: { labels, datasets },
               options: {
                 responsive: true,
+                title: {
+                  display: true,
+                  text: name,
+                  fontColor: textColor,
+                  fontSize: 14,
+                },
+                legend: {
+                  display: true,
+                  position: "bottom",
+                  labels: {
+                    fontColor: textColor,
+                    fontSize: 11,
+                    padding: 12,
+                    usePointStyle: true,
+                  },
+                },
                 scales: {
                   xAxes: [
                     {
-                      stacked: true,
                       scaleLabel: {
                         display: true,
                         labelString: "commit",
@@ -824,7 +856,6 @@
                   ],
                   yAxes: [
                     {
-                      stacked: true,
                       scaleLabel: {
                         display: true,
                         labelString: unit,
@@ -836,6 +867,7 @@
                 },
                 tooltips: {
                   mode: "index",
+                  intersect: false,
                   callbacks: {
                     title: (tooltipItems) => {
                       if (tooltipItems.length > 0) {
@@ -843,18 +875,14 @@
                         const commitId = commitOrder[idx];
                         const commit = commitInfoMap.get(commitId);
                         return commit
-                          ? commitId.slice(0, 7) +
-                              "\n" +
-                              commit.message +
-                              "\n" +
-                              commit.timestamp
+                          ? commitId.slice(0, 7) + " - " + commit.message
                           : commitId.slice(0, 7);
                       }
                       return "";
                     },
                     label: (item) => {
                       const dsLabel = datasets[item.datasetIndex].label;
-                      return dsLabel + ": " + item.value + " " + unit;
+                      return " " + dsLabel + ": " + item.value + " " + unit;
                     },
                   },
                 },
