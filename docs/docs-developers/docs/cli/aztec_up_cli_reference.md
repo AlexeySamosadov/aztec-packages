@@ -10,7 +10,7 @@ sidebar_position: 3
 *This documentation is auto-generated from the `aztec-up` CLI help output.*
 
 
-*Generated: Wed 04 Feb 2026 18:53:43 UTC*
+*Generated: Wed 04 Feb 2026 19:09:57 UTC*
 
 *Command: `aztec-up`*
 
@@ -45,6 +45,17 @@ aztec-up [command] [options]
 
 - `-h --help` - Show this help message
 
+**Examples:**
+```bash
+aztec-up install          Install the latest version
+aztec-up install nightly  Install the latest nightly version
+aztec-up install 0.85.0   Install a specific version
+aztec-up use 0.85.0       Switch to version 0.85.0
+aztec-up use              Read version from .aztecrc and switch to it
+aztec-up list             Show all installed versions
+aztec-up self-update      Update aztec-up to latest
+```
+
 ### Subcommands
 
 ### aztec-up env
@@ -60,6 +71,12 @@ aztec-up env
 
 - `-h --help` - Print help
 
+**Examples:**
+```bash
+eval "$(aztec-up env)"                        # Set PATH for .aztecrc version
+eval "$(aztec-up env 2>/dev/null)" || true    # Safe for shell profiles
+```
+
 ### aztec-up install
 
 Install a version of Aztec and switch to it
@@ -72,6 +89,13 @@ aztec-up install [VERSION]
 **Options:**
 
 - `-h --help` - Print help
+
+**Examples:**
+```bash
+aztec-up install            # Install the latest stable version
+aztec-up install nightly    # Install the latest nightly build
+aztec-up install 0.85.0     # Install a specific version
+```
 
 ### aztec-up list
 
@@ -86,6 +110,11 @@ aztec-up list
 
 - `-h --help` - Print help
 
+**Examples:**
+```bash
+aztec-up list    # Show all installed versions and aliases
+```
+
 ### aztec-up self-update
 
 Update aztec-up itself to the latest version
@@ -98,6 +127,11 @@ aztec-up self-update
 **Options:**
 
 - `-h --help` - Print help
+
+**Examples:**
+```bash
+aztec-up self-update    # Update aztec-up to the latest version
+```
 
 ### aztec-up uninstall
 
@@ -112,6 +146,11 @@ aztec-up uninstall <VERSION>
 
 - `-h --help` - Print help
 
+**Examples:**
+```bash
+aztec-up uninstall 0.85.0    # Remove version 0.85.0
+```
+
 ### aztec-up use
 
 Switch to an installed version of Aztec
@@ -124,3 +163,10 @@ aztec-up use [VERSION]
 **Options:**
 
 - `-h --help` - Print help
+
+**Examples:**
+```bash
+aztec-up use 0.85.0    # Switch to version 0.85.0
+aztec-up use nightly   # Switch to nightly (if installed)
+aztec-up use           # Use version from .aztecrc file
+```

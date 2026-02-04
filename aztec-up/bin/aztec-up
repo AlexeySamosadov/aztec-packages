@@ -334,9 +334,6 @@ function cmd_self-update {
     echo "Options:"
     echo "  -h, --help  Print help"
     echo
-    echo "Downloads the latest aztec-up script from the Aztec install server"
-    echo "and replaces the current installation."
-    echo
     echo "Examples:"
     echo "  aztec-up self-update    # Update aztec-up to the latest version"
     return 0
@@ -371,9 +368,6 @@ function cmd_env {
     echo
     echo "Options:"
     echo "  -h, --help  Print help"
-    echo
-    echo "Outputs a shell command to set PATH for the Aztec version specified"
-    echo "in the .aztecrc file. Designed to be used with eval."
     echo
     echo "Examples:"
     echo "  eval \"\$(aztec-up env)\"                        # Set PATH for .aztecrc version"

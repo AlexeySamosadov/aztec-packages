@@ -129,7 +129,8 @@ class CLIScanner:
             "description": "",
             "options": [],
             "commands": [],
-            "additional_commands": []
+            "additional_commands": [],
+            "examples": []
         }
 
         lines = help_text.split('\n')
@@ -154,7 +155,7 @@ class CLIScanner:
                 # Arguments section - skip parsing (not commands)
                 current_section = 'arguments'
             elif 'Examples:' in line or 'Example:' in line:
-                # Examples section - skip parsing (not commands)
+                # Examples section - capture but don't parse as commands
                 current_section = 'examples'
             elif 'Output:' in line or 'Note:' in line:
                 # Other informational sections - skip parsing
@@ -165,6 +166,10 @@ class CLIScanner:
             # Collect lines before Usage: (for modern CLI format where description comes first)
             elif not result["usage"] and line.strip() and current_section is None:
                 pre_usage_lines.append(line.strip())
+
+            # Capture examples
+            elif current_section == 'examples' and line.strip():
+                result["examples"].append(line.strip())
 
             # Extract description (Commander.js format: after Usage, before Options/Commands)
             elif line.strip() and not line.startswith(' ') and current_section is None:
