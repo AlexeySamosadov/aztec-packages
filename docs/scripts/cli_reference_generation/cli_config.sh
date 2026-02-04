@@ -78,6 +78,9 @@ get_cli_install_instructions() {
     bb)
       echo "Install bb from: https://github.com/AztecProtocol/aztec-packages"
       ;;
+    aztec-up)
+      echo "Run: curl -s https://install.aztec.network | bash"
+      ;;
     *)
       echo "Run: aztec-up <version>"
       ;;
