@@ -10,7 +10,7 @@ sidebar_position: 3
 *This documentation is auto-generated from the `aztec-up` CLI help output.*
 
 
-*Generated: Wed 04 Feb 2026 18:16:19 UTC*
+*Generated: Wed 04 Feb 2026 18:53:43 UTC*
 
 *Command: `aztec-up`*
 
@@ -24,6 +24,8 @@ sidebar_position: 3
   - [aztec-up uninstall](#aztec-up-uninstall)
   - [aztec-up use](#aztec-up-use)
 ## aztec-up
+
+aztec-up - Aztec version manager
 
 **Usage:**
 ```bash
@@ -47,36 +49,78 @@ aztec-up [command] [options]
 
 ### aztec-up env
 
-*Help for this command is currently unavailable.*
+Output PATH export for the version specified in .aztecrc
+
+**Usage:**
+```bash
+aztec-up env
+```
+
+**Options:**
+
+- `-h --help` - Print help
 
 ### aztec-up install
 
-*Help for this command is currently unavailable.*
+Install a version of Aztec and switch to it
+
+**Usage:**
+```bash
+aztec-up install [VERSION]
+```
+
+**Options:**
+
+- `-h --help` - Print help
 
 ### aztec-up list
 
+List installed Aztec versions and available aliases
+
+**Usage:**
+```bash
+aztec-up list
+```
+
+**Options:**
+
+- `-h --help` - Print help
+
 ### aztec-up self-update
+
+Update aztec-up itself to the latest version
+
+**Usage:**
+```bash
+aztec-up self-update
+```
+
+**Options:**
+
+- `-h --help` - Print help
 
 ### aztec-up uninstall
 
+Remove an installed version of Aztec
+
 **Usage:**
 ```bash
-aztec-up [options]
+aztec-up uninstall <VERSION>
 ```
 
 **Options:**
 
-- `-v --version <version>` - Install a specific version of Aztec
-- `-h --help` - Show this help message
+- `-h --help` - Print help
 
 ### aztec-up use
 
+Switch to an installed version of Aztec
+
 **Usage:**
 ```bash
-aztec-up [options]
+aztec-up use [VERSION]
 ```
 
 **Options:**
 
-- `-v --version <version>` - Install a specific version of Aztec
-- `-h --help` - Show this help message
+- `-h --help` - Print help
