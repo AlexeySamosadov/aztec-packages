@@ -73,3 +73,14 @@ The handshaking design space is large - for example, you could set up infrastruc
 - Implementing a custom discovery mechanism in your contract
 
 See the [Note Delivery](../../../aztec-nr/framework-description/note_delivery.md) documentation for more details on how the sender is used when delivering notes.
+
+## Advanced Cryptography Techniques
+
+Beyond the tagging system described above, there are more advanced cryptographic techniques for note discovery:
+
+- **Oblivious message retrieval (OMR)**: Allows retrieving messages without the server knowing which messages were accessed
+- **Private information retrieval (PIR)**: Enables querying a database without revealing which records you're interested in
+
+These techniques would solve a privacy leak that exists with the current tagging system: when your PXE queries an Aztec node for logs with specific tags, the node can observe your IP address and correlate it with which tags (and therefore which transactions) you're interested in. Even though the logs are encrypted, this network-level metadata can leak information about your activity.
+
+OMR and PIR would eliminate this issue by allowing you to retrieve your logs without the node knowing which ones you requested. However, these methods are currently impractical in production due to computational costs. They represent a long-term goal for achieving stronger privacy guarantees.
