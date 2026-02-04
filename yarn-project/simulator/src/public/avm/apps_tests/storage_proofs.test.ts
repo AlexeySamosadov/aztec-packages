@@ -1,3 +1,4 @@
+import { MAX_PACKED_PUBLIC_BYTECODE_SIZE_IN_FIELDS } from '@aztec/constants';
 import { Fr } from '@aztec/foundation/curves/bn254';
 import {
   AvmStorageProofTestContract,
@@ -42,7 +43,7 @@ describe('AVM simulator apps tests: StorageProof', () => {
     const bytecode = AvmStorageProofTestContract.artifactForPublic.functions.find(
       f => f.name === 'balance_proof',
     )!.bytecode!;
-    expect(bytecode.length).toBeLessThan(3000 * 31);
+    expect(bytecode.length).toBeLessThan(MAX_PACKED_PUBLIC_BYTECODE_SIZE_IN_FIELDS * 31);
 
     const results = await simTester.simulateCall(sender, /*address=*/ storageProver.address, 'balance_proof', [
       storageProofJson.nodes,
