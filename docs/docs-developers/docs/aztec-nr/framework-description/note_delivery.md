@@ -17,7 +17,7 @@ Without delivery, the recipient won't know the note exists or be able to access 
 
 ## The `.deliver()` Method
 
-When you create a note using state variables like `PrivateMutable`, `PrivateSet`, `BalanceSet`, or `SinglePrivateMutable`, the creation methods return a `NoteMessage` or `MaybeNoteMessage` object. You must call `.deliver()` on this object to send the note to the recipient.
+When you create a note using state variables like `PrivateMutable`, `PrivateSet`, `BalanceSet`, or `SinglePrivateMutable`, the creation methods return a `NoteMessage` or `MaybeNoteMessage` object. A message contains arbitrary information emitted from a contract - currently this includes notes and private events, though developers may define other message types in the future. You must call `.deliver()` on this object to send the message (containing the note) to the recipient.
 
 ```rust
 #[aztec]
