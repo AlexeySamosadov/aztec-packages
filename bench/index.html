@@ -740,6 +740,142 @@
             }
           }
 
+          // Renders a stacked area chart combining multiple component series.
+          function renderStackedGraph(parent, name, stackedItems, fullKey) {
+            const isDark = document.body.classList.contains("dark-theme");
+            const textColor = isDark ? "#e0e0e0" : "#4a4a4a";
+
+            let grid = parent.querySelector(".benchmark-graphs");
+            if (!grid) {
+              grid = document.createElement("div");
+              grid.className = "benchmark-graphs";
+              parent.appendChild(grid);
+            }
+            const container = document.createElement("div");
+            container.className = "chart-container";
+            grid.appendChild(container);
+
+            const canvas = document.createElement("canvas");
+            canvas.className = "benchmark-chart";
+            container.appendChild(canvas);
+
+            // Collect all unique commits across all component series, preserving order
+            const commitOrder = [];
+            const commitSet = new Set();
+            const commitInfoMap = new Map();
+            stackedItems.forEach((item) => {
+              item.benches.forEach((entry) => {
+                if (!commitSet.has(entry.commit.id)) {
+                  commitSet.add(entry.commit.id);
+                  commitOrder.push(entry.commit.id);
+                  commitInfoMap.set(entry.commit.id, entry.commit);
+                }
+              });
+            });
+
+            const labels = commitOrder.map((id) => id.slice(0, 7));
+
+            // Color palette
+            const colors = [
+              "#4a90e2", "#e24a4a", "#4ae24a", "#e2c94a", "#9b59b6",
+              "#1abc9c", "#e67e22", "#3498db", "#e74c3c", "#2ecc71",
+              "#f39c12", "#8e44ad", "#16a085", "#d35400", "#2980b9",
+              "#c0392b", "#27ae60", "#f1c40f", "#7d3c98", "#148f77",
+              "#d68910", "#2471a3", "#a93226", "#229954", "#d4ac0d",
+            ];
+
+            const datasets = stackedItems.map((item, i) => {
+              const color = colors[i % colors.length];
+              const metricName = item.fullKey.split("/").pop();
+              const valueMap = new Map();
+              item.benches.forEach((entry) => {
+                valueMap.set(entry.commit.id, entry.bench.value);
+              });
+              const data = commitOrder.map((id) => valueMap.get(id) || 0);
+              return {
+                label: metricName,
+                data,
+                backgroundColor: color + "80",
+                borderColor: color,
+                fill: true,
+                borderWidth: 1,
+              };
+            });
+
+            const unit =
+              stackedItems[0]?.benches[0]?.bench?.unit || "ms";
+
+            const chart = new Chart(canvas, {
+              type: "line",
+              data: { labels, datasets },
+              options: {
+                responsive: true,
+                scales: {
+                  xAxes: [
+                    {
+                      stacked: true,
+                      scaleLabel: {
+                        display: true,
+                        labelString: "commit",
+                        fontColor: textColor,
+                      },
+                      ticks: { fontColor: textColor },
+                    },
+                  ],
+                  yAxes: [
+                    {
+                      stacked: true,
+                      scaleLabel: {
+                        display: true,
+                        labelString: unit,
+                        fontColor: textColor,
+                      },
+                      ticks: { beginAtZero: true, fontColor: textColor },
+                    },
+                  ],
+                },
+                tooltips: {
+                  mode: "index",
+                  callbacks: {
+                    title: (tooltipItems) => {
+                      if (tooltipItems.length > 0) {
+                        const idx = tooltipItems[0].index;
+                        const commitId = commitOrder[idx];
+                        const commit = commitInfoMap.get(commitId);
+                        return commit
+                          ? commitId.slice(0, 7) +
+                              "\n" +
+                              commit.message +
+                              "\n" +
+                              commit.timestamp
+                          : commitId.slice(0, 7);
+                      }
+                      return "";
+                    },
+                    label: (item) => {
+                      const dsLabel = datasets[item.datasetIndex].label;
+                      return dsLabel + ": " + item.value + " " + unit;
+                    },
+                  },
+                },
+                onClick: (_mouseEvent, activeElems) => {
+                  if (activeElems.length === 0) return;
+                  const index = activeElems[0]._index;
+                  const commitId = commitOrder[index];
+                  const commit = commitInfoMap.get(commitId);
+                  if (commit && commit.url) {
+                    window.open(commit.url, "_blank");
+                  }
+                },
+              },
+            });
+
+            window.chartInstances.push(chart);
+            if (fullKey) {
+              window.chartsByBenchName.set(fullKey, chart);
+            }
+          }
+
           function renderBenchSet(name, benchSet, main) {
             const setElem = document.createElement("div");
             setElem.className = "benchmark-set";
@@ -764,10 +900,42 @@
               items.push({ group, chartName, benches, fullKey: benchKey });
             }
 
+            // Detect and consolidate stacked chart entries.
+            // Entries with extra: "stacked:GROUP_NAME" are grouped into a single stacked chart.
+            const stackedGroups = new Map();
+            const regularItems = [];
+            items.forEach((item) => {
+              const latestBench = item.benches[item.benches.length - 1]?.bench;
+              const extra = latestBench?.extra || "";
+              const stackedMatch = extra.match(/^stacked:(.+)$/);
+              if (stackedMatch) {
+                const groupName = stackedMatch[1];
+                if (!stackedGroups.has(groupName)) {
+                  stackedGroups.set(groupName, []);
+                }
+                stackedGroups.get(groupName).push(item);
+              } else {
+                regularItems.push(item);
+              }
+            });
+
+            // Add consolidated stacked chart entries
+            stackedGroups.forEach((groupItems, groupName) => {
+              const parts = groupName.split("/");
+              const group = parts.slice(0, -1).join("/") || "Ungrouped";
+              const chartName = parts[parts.length - 1];
+              regularItems.push({
+                group,
+                chartName,
+                benches: null,
+                fullKey: groupName,
+                stackedItems: groupItems,
+              });
+            });
 
             // Build hierarchical tree from group paths.
             const tree = new Map();
-            items.forEach((item) => {
+            regularItems.forEach((item) => {
               const parts = item.group.split("/");
               let current = tree;
               parts.forEach((part, idx) => {
@@ -779,6 +947,7 @@
                     chartName: item.chartName,
                     benches: item.benches,
                     fullKey: item.fullKey,
+                    stackedItems: item.stackedItems || null,
                   });
                 }
                 current = current.get(part).children;
@@ -881,7 +1050,11 @@
 
                 // Render charts for this node.
                 value.charts.forEach((item) => {
-                  renderGraph(groupContent, item.chartName, item.benches, item.fullKey);
+                  if (item.stackedItems) {
+                    renderStackedGraph(groupContent, item.chartName, item.stackedItems, item.fullKey);
+                  } else {
+                    renderGraph(groupContent, item.chartName, item.benches, item.fullKey);
+                  }
                 });
                 // Recursively render child groups with increased indentation.
                 renderTree(value.children, groupContent, level + 1);
