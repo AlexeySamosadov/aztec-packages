@@ -79,6 +79,10 @@ self.storage.balances.at(sender).add(change_amount)
     .deliver(MessageDelivery.OFFCHAIN);
 ```
 
+:::info TODO
+This section will be updated with a complete TypeScript example showing how to extract offchain messages from transaction effects and manually deliver them once the API in Aztec.js is finalized. The full workflow example will make the offchain delivery pattern clearer.
+:::
+
 #### JavaScript Implementation
 
 When using offchain delivery, extract and manually deliver messages in your application:
@@ -107,7 +111,9 @@ See the [aztec.js documentation](../../../../aztecjs/main.md) for more details o
 
 **Onchain delivery with no content guarantees.**
 
-- **Use when:** You need onchain backup/discoverability but the sender is still incentivized to deliver correctly
+This mode provides the same low proving time as `OFFCHAIN` while avoiding the need to implement custom delivery infrastructure. The tradeoff: you pay for DA (blob space) without gaining additional guarantees. If you're willing to build offchain delivery, use `OFFCHAIN` instead - it's strictly cheaper with the same guarantees.
+
+- **Use when:** The sender is incentivized to deliver correctly but you don't want to implement offchain delivery infrastructure
 - **Costs:** DA gas fees for the encrypted log, zero proving time overhead
 - **Guarantees:** Message stored onchain and retrievable, but sender can deliver incorrect content or wrong tag
 - **Privacy:** High - encrypted log reveals minimal information
@@ -115,7 +121,7 @@ See the [aztec.js documentation](../../../../aztecjs/main.md) for more details o
 **Example use cases:**
 - Escrow deposits where recipient won't proceed without receiving the note
 - Scenarios where sender cannot contact recipient offchain
-- When you want automatic backup without needing to implement it yourself
+- Prototyping or when development speed matters more than DA costs
 
 ```rust
 // Minting to an admin who controls the contract
