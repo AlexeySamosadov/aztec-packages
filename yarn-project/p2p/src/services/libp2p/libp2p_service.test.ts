@@ -4,7 +4,9 @@ import { EthAddress } from '@aztec/foundation/eth-address';
 import { createLogger } from '@aztec/foundation/log';
 import { L2Block } from '@aztec/stdlib/block';
 import { PeerErrorSeverity } from '@aztec/stdlib/p2p';
+import { mockTx } from '@aztec/stdlib/testing';
 import type { TxValidator } from '@aztec/stdlib/tx';
+import { TxHash } from '@aztec/stdlib/tx';
 import { getTelemetryClient } from '@aztec/telemetry-client';
 
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
@@ -12,6 +14,9 @@ import type { Message, PeerId } from '@libp2p/interface';
 import { TopicValidatorResult } from '@libp2p/interface';
 import { type MockProxy, mock } from 'jest-mock-extended';
 
+import type { AddTxsResult, TxPoolV2 } from '../../mem_pools/tx_pool_v2/interfaces.js';
+import { P2PMessage } from '../../message/p2p_message.js';
+import { TopicType } from '../../topic_type.js';
 import type { PeerManagerInterface } from '../peer-manager/interface.js';
 import { BitVector } from '../reqresp/protocols/block_txs/bitvector.js';
 import type { BlockTxsRequest, BlockTxsResponse } from '../reqresp/protocols/block_txs/block_txs_reqresp.js';
@@ -102,6 +107,142 @@ describe('LibP2PService', () => {
 
       // Verify that the peer was penalized
       expect(mockPeerManager.penalizePeer).toHaveBeenCalledWith(mockSource, PeerErrorSeverity.LowToleranceError);
+    });
+  });
+
+  describe('handleGossipedTx - propagation based on pool acceptance', () => {
+    let service: any;
+    let mockTxPool: MockProxy<TxPoolV2>;
+    let peerManager: MockProxy<PeerManagerInterface>;
+    let peerId: MockProxy<PeerId>;
+    let reportValidationResultSpy: jest.Mock;
+    let mockInstrumentation: any;
+
+    beforeEach(() => {
+      mockTxPool = mock<TxPoolV2>();
+      peerManager = mock<PeerManagerInterface>();
+      peerId = mock<PeerId>({
+        toString: () => 'test-peer-id',
+      });
+
+      reportValidationResultSpy = jest.fn();
+      mockInstrumentation = {
+        incrementTxReceived: jest.fn(),
+        recordMessageValidation: jest.fn(),
+        incMessagePrevalidationStatus: jest.fn(),
+      };
+
+      service = Object.create(LibP2PService.prototype);
+      service.mempools = { txPool: mockTxPool };
+      service.peerManager = peerManager;
+      service.logger = createLogger('p2p:test');
+      service.tracer = getTelemetryClient().getTracer('p2p:test');
+      service.instrumentation = mockInstrumentation;
+      service.config = { dropTransactions: false };
+      service.node = {
+        services: {
+          pubsub: {
+            reportMessageValidationResult: reportValidationResultSpy,
+          },
+        },
+      };
+
+      // Mock validatePropagatedTx to always return true (valid tx)
+      service.validatePropagatedTx = jest.fn(() => Promise.resolve(true));
+    });
+
+    const createTestTx = async () => {
+      const tx = await mockTx();
+      return tx;
+    };
+
+    it('should propagate (Accept) when pool accepts the transaction', async () => {
+      const tx = await createTestTx();
+      const txHash = tx.getTxHash();
+
+      // Pool accepts the tx
+      mockTxPool.addPendingTxs.mockResolvedValue({
+        accepted: [txHash],
+        ignored: [],
+        rejected: [],
+      });
+
+      const payloadData = tx.toBuffer();
+      const msgId = 'test-msg-id';
+
+      await service.handleGossipedTx(payloadData, msgId, peerId);
+
+      // Should report Accept to gossipsub (triggers propagation)
+      expect(reportValidationResultSpy).toHaveBeenCalledWith(msgId, 'test-peer-id', TopicValidatorResult.Accept);
+      // Should have tried to add to pool
+      expect(mockTxPool.addPendingTxs).toHaveBeenCalled();
+      // Metrics should be recorded
+      expect(mockInstrumentation.incrementTxReceived).toHaveBeenCalledWith(1);
+    });
+
+    it('should NOT propagate (Ignore) when pool ignores the transaction', async () => {
+      const tx = await createTestTx();
+      const txHash = tx.getTxHash();
+
+      // Pool ignores the tx (e.g., duplicate, lost nullifier conflict)
+      mockTxPool.addPendingTxs.mockResolvedValue({
+        accepted: [],
+        ignored: [txHash],
+        rejected: [],
+      });
+
+      const payloadData = tx.toBuffer();
+      const msgId = 'test-msg-id';
+
+      await service.handleGossipedTx(payloadData, msgId, peerId);
+
+      // Should report Ignore to gossipsub (does NOT propagate)
+      expect(reportValidationResultSpy).toHaveBeenCalledWith(msgId, 'test-peer-id', TopicValidatorResult.Ignore);
+      // Should have tried to add to pool
+      expect(mockTxPool.addPendingTxs).toHaveBeenCalled();
+      // Metrics should NOT be recorded (tx not accepted)
+      expect(mockInstrumentation.incrementTxReceived).not.toHaveBeenCalled();
+    });
+
+    it('should NOT propagate (Reject) when pool rejects the transaction', async () => {
+      const tx = await createTestTx();
+      const txHash = tx.getTxHash();
+
+      // Pool rejects the tx (e.g., pool full with higher priority txs)
+      mockTxPool.addPendingTxs.mockResolvedValue({
+        accepted: [],
+        ignored: [],
+        rejected: [txHash],
+      });
+
+      const payloadData = tx.toBuffer();
+      const msgId = 'test-msg-id';
+
+      await service.handleGossipedTx(payloadData, msgId, peerId);
+
+      // Should report Reject to gossipsub (does NOT propagate)
+      expect(reportValidationResultSpy).toHaveBeenCalledWith(msgId, 'test-peer-id', TopicValidatorResult.Reject);
+      // Should have tried to add to pool
+      expect(mockTxPool.addPendingTxs).toHaveBeenCalled();
+      // Metrics should NOT be recorded (tx not accepted)
+      expect(mockInstrumentation.incrementTxReceived).not.toHaveBeenCalled();
+    });
+
+    it('should NOT propagate (Reject) when gossip validation fails', async () => {
+      const tx = await createTestTx();
+
+      // Gossip-level validation fails
+      service.validatePropagatedTx = jest.fn(() => Promise.resolve(false));
+
+      const payloadData = tx.toBuffer();
+      const msgId = 'test-msg-id';
+
+      await service.handleGossipedTx(payloadData, msgId, peerId);
+
+      // Should report Reject to gossipsub
+      expect(reportValidationResultSpy).toHaveBeenCalledWith(msgId, 'test-peer-id', TopicValidatorResult.Reject);
+      // Should NOT try to add to pool (validation failed first)
+      expect(mockTxPool.addPendingTxs).not.toHaveBeenCalled();
     });
   });
 
