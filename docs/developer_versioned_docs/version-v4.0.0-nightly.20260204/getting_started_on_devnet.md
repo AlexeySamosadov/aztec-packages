@@ -33,10 +33,13 @@ If you're new to Aztec and want to understand local development first, check out
 
 ## Prerequisites
 
-Before working with devnet, ensure you have the Aztec CLI with the Devnet version installed:
+Before working with devnet, ensure you have:
+
+1. [Docker](https://docs.docker.com/get-started/get-docker/) installed
+2. Aztec CLI with Devnet version installed:
 
 ```sh
-VERSION=3.0.0-devnet.6-patch.1 bash -i <(curl -sL https://install.aztec.network/3.0.0-devnet.6-patch.1)
+bash -i <(curl -sL https://install.aztec.network/3.0.0-devnet.6-patch.1/)
 ```
 
 :::warning

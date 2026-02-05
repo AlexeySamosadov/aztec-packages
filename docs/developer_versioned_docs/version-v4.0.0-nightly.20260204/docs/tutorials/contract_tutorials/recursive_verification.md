@@ -30,7 +30,8 @@ Install the required tools:
 
 ```bash
 # Install Aztec CLI
-VERSION=3.0.0-devnet.6-patch.1 bash -i <(curl -sL https://install.aztec.network/3.0.0-devnet.6-patch.1)
+bash -i <(curl -sL https://install.aztec.network)
+aztec-up 3.0.0-devnet.6-patch.1
 
 # Install Nargo via noirup
 curl -L https://raw.githubusercontent.com/noir-lang/noirup/refs/heads/main/install | bash
