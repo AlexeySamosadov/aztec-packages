@@ -88,7 +88,6 @@ EOF
   # Install aztec.
   export NO_NEW_SHELL=1
   export INSTALL_URI=file:///home/ubuntu/aztec-packages/aztec-up/bin
-  export VERSION=0.0.1
   if [ -t 0 ]; then
     bash_args="-i"
   else
