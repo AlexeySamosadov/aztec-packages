@@ -33,7 +33,7 @@ function help {
   echo "Usage: aztec-up [command] [options]"
   echo
   echo "Commands:"
-  echo "  install <version>         Install a version and switch to it"
+  echo "  install <VERSION>         Install a version and switch to it"
   echo "  use [<version>]           Switch to an installed version (or read from .aztecrc)"
   echo "  list                      List installed versions"
   echo "  uninstall <version>       Remove an installed version"
@@ -44,9 +44,8 @@ function help {
   echo "  -h, --help                Show this help message"
   echo
   echo "Examples:"
-  echo "  aztec-up install          Install the latest version"
-  echo "  aztec-up install nightly  Install the latest nightly version"
   echo "  aztec-up install 0.85.0   Install a specific version"
+  echo "  aztec-up install nightly  Install the nightly version"
   echo "  aztec-up use 0.85.0       Switch to version 0.85.0"
   echo "  aztec-up use              Read version from .aztecrc and switch to it"
   echo "  aztec-up list             Show all installed versions"
@@ -100,7 +99,7 @@ function is_semver {
   [[ "$version" =~ $semver_regex ]]
 }
 
-# Resolve alias (like "latest") to actual version number
+# Resolve alias (like "nightly") to actual version number
 function resolve_version {
   local version="$1"
   if is_semver "$version"; then
@@ -121,23 +120,28 @@ function cmd_install {
   if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     echo "Install a version of Aztec and switch to it"
     echo
-    echo "Usage: aztec-up install [VERSION]"
+    echo "Usage: aztec-up install <VERSION>"
     echo
     echo "Arguments:"
-    echo "  [VERSION]  Version to install - semver (0.85.0) or alias (latest, nightly)"
-    echo "             [default: latest]"
+    echo "  <VERSION>  Version to install - semver (0.85.0) or alias (nightly)"
     echo
     echo "Options:"
     echo "  -h, --help  Print help"
     echo
     echo "Examples:"
-    echo "  aztec-up install            # Install the latest stable version"
-    echo "  aztec-up install nightly    # Install the latest nightly build"
     echo "  aztec-up install 0.85.0     # Install a specific version"
+    echo "  aztec-up install nightly    # Install the nightly build"
     return 0
   fi
 
-  local version="${1:-latest}"
+  local version="${1:-}"
+
+  if [ -z "$version" ]; then
+    echo "Error: Please specify a version to install."
+    echo "Usage: aztec-up install <version>"
+    echo "Example: aztec-up install 0.85.0"
+    exit 1
+  fi
 
   # Resolve alias to actual version
   local resolved_version
@@ -228,7 +232,7 @@ function cmd_list {
     echo "Output:"
     echo "  - All locally installed versions"
     echo "  - The currently active version (marked with *)"
-    echo "  - Available version aliases (latest, nightly, etc.)"
+    echo "  - Available version aliases (nightly, etc.)"
     echo
     echo "Examples:"
     echo "  aztec-up list    # Show all installed versions and aliases"

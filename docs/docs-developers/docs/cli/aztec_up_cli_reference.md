@@ -10,7 +10,7 @@ sidebar_position: 3
 *This documentation is auto-generated from the `aztec-up` CLI help output.*
 
 
-*Generated: Wed 04 Feb 2026 19:09:57 UTC*
+*Generated: Thu 05 Feb 2026 00:11:00 UTC*
 
 *Command: `aztec-up`*
 
@@ -35,7 +35,7 @@ aztec-up [command] [options]
 **Available Commands:**
 
 - `env` - Output PATH for .aztecrc version (for eval)
-- `install <version>` - Install a version and switch to it
+- `install <VERSION>` - Install a version and switch to it
 - `list` - List installed versions
 - `self-update` - Update aztec-up itself to the latest version
 - `uninstall <version>` - Remove an installed version
@@ -47,9 +47,8 @@ aztec-up [command] [options]
 
 **Examples:**
 ```bash
-aztec-up install          Install the latest version
-aztec-up install nightly  Install the latest nightly version
 aztec-up install 0.85.0   Install a specific version
+aztec-up install nightly  Install the nightly version
 aztec-up use 0.85.0       Switch to version 0.85.0
 aztec-up use              Read version from .aztecrc and switch to it
 aztec-up list             Show all installed versions
@@ -83,7 +82,7 @@ Install a version of Aztec and switch to it
 
 **Usage:**
 ```bash
-aztec-up install [VERSION]
+aztec-up install <VERSION>
 ```
 
 **Options:**
@@ -92,9 +91,8 @@ aztec-up install [VERSION]
 
 **Examples:**
 ```bash
-aztec-up install            # Install the latest stable version
-aztec-up install nightly    # Install the latest nightly build
 aztec-up install 0.85.0     # Install a specific version
+aztec-up install nightly    # Install the nightly build
 ```
 
 ### aztec-up list

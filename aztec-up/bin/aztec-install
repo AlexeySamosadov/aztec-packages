@@ -48,13 +48,13 @@ function title {
   echo -e "${r}"
   echo -e "Welcome to the ${bold}${b}Aztec${r} installer! Your journey into blockchain privacy begins... ${bold}${p}now${r}."
   echo
-  echo -e "Installing version: ${bold}${g}$VERSION${r}"
+  echo -e "Installing version: ${bold}${g}${VERSION:-nightly}${r}"
   echo
   echo -e "This install script will install the following and update your PATH if necessary:"
   echo -e "  ${bold}${g}nargo${r}        - the version of the noir programming language compatible with this version of aztec."
   echo -e "  ${bold}${g}bb${r}           - the version of the barretenberg proving backend compatible with this version of aztec."
   echo -e "  ${bold}${g}aztec${r}        - a collection of tools to compile and test contracts, to launch subsystems and interact with the aztec network."
-  echo -e "  ${bold}${g}aztec-up${r}     - a tool to upgrade the aztec toolchain to the latest, or specific versions."
+  echo -e "  ${bold}${g}aztec-up${r}     - a tool to install and manage aztec toolchain versions."
   echo -e "  ${bold}${g}aztec-wallet${r} - our minimalistic CLI wallet"
   echo
   read -p "Do you wish to continue? (y/n) " -n 1 -r
@@ -199,8 +199,8 @@ function main {
   # Export PATH for this session so aztec-up is available
   export PATH="$shared_bin_path:$PATH"
 
-  # Use aztec-up to install the requested version
-  aztec-up install $VERSION
+  # Use aztec-up to install the requested version (default to nightly if not specified)
+  aztec-up install ${VERSION:-nightly}
 
   if [ "$NON_INTERACTIVE" -eq 0 ] && [ "${NO_NEW_SHELL:-0}" -eq 0 ]; then
     echo_green "Done! Starting fresh shell..."
