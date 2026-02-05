@@ -176,6 +176,7 @@ pub contract Token {
         self.storage.public_balances.at(from).write(from_balance);
         let to_balance = self.storage.public_balances.at(to).read().add(amount);
         self.storage.public_balances.at(to).write(to_balance);
+        self.emit(Transfer { from, to, amount });
     }
     // docs:end:transfer_in_public
 
