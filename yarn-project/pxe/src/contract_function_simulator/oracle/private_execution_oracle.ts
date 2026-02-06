@@ -76,7 +76,7 @@ export class PrivateExecutionOracle extends UtilityExecutionOracle implements IP
     /** Header of a block whose state is used during private execution (not the block the transaction is included in). */
     protected override readonly anchorBlockHeader: BlockHeader,
     /** Needed to trigger contract synchronization before nested calls */
-    private readonly utilityExecutor: (call: FunctionCall) => Promise<void>,
+    private readonly utilityExecutor: (call: FunctionCall, scopes: undefined | AztecAddress[]) => Promise<void>,
     /** List of transient auth witnesses to be used during this simulation */
     authWitnesses: AuthWitness[],
     capsules: Capsule[],
@@ -544,6 +544,7 @@ export class PrivateExecutionOracle extends UtilityExecutionOracle implements IP
       this.utilityExecutor,
       this.anchorBlockHeader,
       this.jobId,
+      this.scopes,
     );
 
     const targetArtifact = await this.contractStore.getFunctionArtifactWithDebugMetadata(
@@ -581,7 +582,9 @@ export class PrivateExecutionOracle extends UtilityExecutionOracle implements IP
       this.totalPublicCalldataCount,
       sideEffectCounter,
       this.log,
-      this.scopes,
+      // When scopes are set, expand them to include the target contract address so that
+      // nested private calls can read their own notes (the caller's scopes wouldn't include them).
+      this.scopes ? [...this.scopes, targetContractAddress] : undefined,
       this.senderForTags,
       this.simulator,
     );

@@ -330,7 +330,7 @@ describe('Private Execution test suite', () => {
       async (
         contractAddress: AztecAddress,
         functionToInvokeAfterSync: FunctionSelector | null,
-        utilityExecutor: (call: FunctionCall) => Promise<unknown>,
+        utilityExecutor: (call: FunctionCall, scopes: undefined | AztecAddress[]) => Promise<unknown>,
         header: BlockHeader,
         jobId: string,
       ) => {
@@ -338,7 +338,7 @@ describe('Private Execution test suite', () => {
           contractAddress,
           contractStore,
           functionToInvokeAfterSync,
-          utilityExecutor,
+          call => utilityExecutor(call, undefined),
           noteStore,
           aztecNode,
           header,

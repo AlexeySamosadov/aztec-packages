@@ -220,6 +220,8 @@ describe('Utility Execution test suite', () => {
         capsuleStore,
         privateEventStore,
         'test-job-id',
+        undefined,
+        undefined,
       );
     });
 

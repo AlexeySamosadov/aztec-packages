@@ -66,7 +66,7 @@ export class UtilityExecutionOracle implements IMiscOracle, IUtilityExecutionOra
     protected readonly privateEventStore: PrivateEventStore,
     protected readonly jobId: string,
     protected log = createLogger('simulator:client_view_context'),
-    protected readonly scopes?: AztecAddress[],
+    protected readonly scopes: undefined | AztecAddress[],
   ) {}
 
   public utilityAssertCompatibleOracleVersion(version: number): void {

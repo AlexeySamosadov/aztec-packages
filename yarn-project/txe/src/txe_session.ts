@@ -431,6 +431,8 @@ export class TXESession implements TXESessionStateHandler {
       this.capsuleStore,
       this.privateEventStore,
       this.currentJobId,
+      undefined,
+      undefined,
     );
 
     this.state = { name: 'UTILITY' };
@@ -499,7 +501,7 @@ export class TXESession implements TXESessionStateHandler {
   }
 
   private utilityExecutorForContractSync(anchorBlock: any) {
-    return async (call: FunctionCall) => {
+    return async (call: FunctionCall, scopes?: AztecAddress[]) => {
       const entryPointArtifact = await this.contractStore.getFunctionArtifactWithDebugMetadata(call.to, call.selector);
       if (entryPointArtifact.functionType !== FunctionType.UTILITY) {
         throw new Error(`Cannot run ${entryPointArtifact.functionType} function as utility`);
@@ -521,6 +523,8 @@ export class TXESession implements TXESessionStateHandler {
           this.capsuleStore,
           this.privateEventStore,
           this.currentJobId,
+          undefined,
+          scopes,
         );
         await new WASMSimulator()
           .executeUserCircuit(toACVMWitness(0, call.args), entryPointArtifact, new Oracle(oracle).toACIRCallback())

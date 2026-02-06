@@ -232,7 +232,14 @@ export abstract class BaseTestWallet extends BaseWallet {
       const contractOverrides = {
         [opts.from.toString()]: { instance, artifact },
       };
-      return this.pxe.simulateTx(txRequest, true /* simulatePublic */, true, true, { contracts: contractOverrides });
+      return this.pxe.simulateTx(
+        txRequest,
+        true /* simulatePublic */,
+        true,
+        true,
+        { contracts: contractOverrides },
+        this.scopesFor(opts.from),
+      );
     }
   }
 
@@ -248,7 +255,7 @@ export abstract class BaseTestWallet extends BaseWallet {
   async proveTx(exec: ExecutionPayload, opts: Omit<SendOptions, 'wait'>): Promise<ProvenTx> {
     const fee = await this.completeFeeOptions(opts.from, exec.feePayer, opts.fee?.gasSettings);
     const txRequest = await this.createTxExecutionRequestFromPayloadAndFee(exec, opts.from, fee);
-    const txProvingResult = await this.pxe.proveTx(txRequest);
+    const txProvingResult = await this.pxe.proveTx(txRequest, this.scopesFor(opts.from));
     return new ProvenTx(
       this.aztecNode,
       await txProvingResult.toTx(),

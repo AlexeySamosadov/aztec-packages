@@ -119,8 +119,11 @@ export class LogService {
     const anchorBlockNumber = this.anchorBlockHeader.getBlockNumber();
     const anchorBlockHash = await this.anchorBlockHeader.hash();
 
-    // Determine recipients: use scopes if provided, otherwise get all accounts
-    const recipients = scopes && scopes.length > 0 ? scopes : await this.keyStore.getAccounts();
+    // Determine recipients: use scopes if provided, otherwise get all accounts.
+    // When scopes are provided, filter to actual accounts (those with keys registered in the keyStore),
+    // since contract addresses may be included in scopes (for nested calls) but can't receive tagged logs.
+    const accounts = await this.keyStore.getAccounts();
+    const recipients = scopes && scopes.length > 0 ? scopes.filter(s => accounts.some(a => a.equals(s))) : accounts;
 
     // For each recipient, fetch secrets, load logs, and store them.
     // We run these per-recipient tasks in parallel so that logs are loaded for all recipients concurrently.

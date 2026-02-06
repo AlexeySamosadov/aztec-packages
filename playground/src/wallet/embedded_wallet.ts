@@ -260,8 +260,13 @@ export class EmbeddedWallet extends BaseWallet {
     const contractOverrides = {
       [opts.from.toString()]: { instance, artifact },
     };
-    return this.pxe.simulateTx(txRequest, true /* simulatePublic */, true, true, {
-      contracts: contractOverrides,
-    });
+    return this.pxe.simulateTx(
+      txRequest,
+      true /* simulatePublic */,
+      true,
+      true,
+      { contracts: contractOverrides },
+      this.scopesFor(opts.from),
+    );
   }
 }
