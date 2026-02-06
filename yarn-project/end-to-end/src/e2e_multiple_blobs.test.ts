@@ -1,6 +1,6 @@
 import { AztecAddress, EthAddress } from '@aztec/aztec.js/addresses';
 import { BatchCall, NO_WAIT } from '@aztec/aztec.js/contracts';
-import { broadcastPrivateFunction, broadcastUtilityFunction, publishContractClass } from '@aztec/aztec.js/deployment';
+import { publishContractClass } from '@aztec/aztec.js/deployment';
 import { Fr } from '@aztec/aztec.js/fields';
 import type { Logger } from '@aztec/aztec.js/log';
 import { type AztecNode, waitForTx } from '@aztec/aztec.js/node';
@@ -25,13 +25,6 @@ describe('e2e_multiple_blobs', () => {
   let aztecNode: AztecNode;
   let aztecNodeAdmin: AztecNodeAdmin;
   let teardown: () => Promise<void>;
-
-  const broadcastFunction = async (artifact: FunctionArtifact) => {
-    const selector = await FunctionSelector.fromNameAndParameters(artifact);
-    return artifact.functionType == FunctionType.PRIVATE
-      ? await broadcastPrivateFunction(wallet, contractArtifact, selector)
-      : await broadcastUtilityFunction(wallet, contractArtifact, selector);
-  };
 
   beforeAll(async () => {
     let maybeAztecNodeAdmin: AztecNodeAdmin | undefined;
