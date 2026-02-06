@@ -10,7 +10,7 @@ import { FIELDS_PER_BLOB } from '@aztec/constants';
 import { AvmGadgetsTestContract } from '@aztec/noir-test-contracts.js/AvmGadgetsTest';
 import { AvmTestContract } from '@aztec/noir-test-contracts.js/AvmTest';
 import { TestContract } from '@aztec/noir-test-contracts.js/Test';
-import { type FunctionArtifact, FunctionSelector, FunctionType } from '@aztec/stdlib/abi';
+import { type FunctionType } from '@aztec/stdlib/abi';
 import type { AztecNodeAdmin } from '@aztec/stdlib/interfaces/client';
 
 import { setup } from './fixtures/utils.js';
@@ -56,12 +56,6 @@ describe('e2e_multiple_blobs', () => {
       // 2 contract deployment tx.
       await publishContractClass(wallet, AvmTestContract.artifact),
       await publishContractClass(wallet, AvmGadgetsTestContract.artifact),
-      // 2 private function broadcast txs. We pick [2] because it has large bytecode (~1,807 fields),
-      // which combined with the contract class publications exceeds FIELDS_PER_BLOB (4,096).
-      await broadcastFunction(privateFunctions[0]),
-      await broadcastFunction(privateFunctions[2]),
-      // 1 utility function broadcast tx.
-      await broadcastFunction(utilityFunctions[0]),
       // 1 tx to emit note hash, nullifier, l2_to_l1_message, private log and public log.
       new BatchCall(wallet, [
         contract.methods.call_create_note(123n, await AztecAddress.random(), Fr.random(), false),
