@@ -46,7 +46,7 @@ elif [[ -n "${CACHE_SSH_HOST:-}" ]]; then
 else
   # Default to AWS S3 URL via curl
   # Attempt to download and extract the cache file
-  if ! curl -s -f "$S3_ENDPOINT/build-cache/$tar_file" | extract_tar; then
+  if ! curl -s -f "https://build-cache.aztec-labs.com/$tar_file" | extract_tar; then
     echo_stderr "Cache download of $tar_file failed."
     exit 1
   fi
