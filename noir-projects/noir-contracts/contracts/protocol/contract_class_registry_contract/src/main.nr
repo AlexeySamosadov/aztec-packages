@@ -3,12 +3,6 @@ mod events;
 pub contract ContractClassRegistry {
     use crate::events::{
         class_published::ContractClassPublished,
-        private_function_broadcasted::{
-            ClassPrivateFunctionBroadcasted, InnerPrivateFunction, PrivateFunction,
-        },
-        utility_function_broadcasted::{
-            ClassUtilityFunctionBroadcasted, InnerUtilityFunction, UtilityFunction,
-        },
     };
     use aztec::{
         hash::compute_public_bytecode_commitment,
@@ -16,11 +10,9 @@ pub contract ContractClassRegistry {
         protocol::{
             constants::{
                 CONTRACT_CLASS_REGISTRY_BYTECODE_CAPSULE_SLOT,
-                MAX_PACKED_BYTECODE_SIZE_PER_PRIVATE_FUNCTION_IN_FIELDS,
-                MAX_PACKED_BYTECODE_SIZE_PER_UTILITY_FUNCTION_IN_FIELDS,
             },
             contract_class_id::ContractClassId,
-            traits::{Serialize, ToField},
+            traits::{ToField},
         },
     };
 
