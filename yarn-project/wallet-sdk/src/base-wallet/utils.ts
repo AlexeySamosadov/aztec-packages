@@ -79,6 +79,7 @@ export function extractPublicStaticCalls(payload: ExecutionPayload): {
  * @param chainInfo - Chain information (chainId and version).
  * @param gasSettings - Gas settings for the transaction.
  * @param blockHeader - Block header to use as anchor.
+ * @param skipFeeEnforcement - Whether to skip fee enforcement during simulation.
  * @returns TxSimulationResult with public return values.
  */
 async function optimizeBatch(
@@ -88,6 +89,7 @@ async function optimizeBatch(
   chainInfo: ChainInfo,
   gasSettings: GasSettings,
   blockHeader: BlockHeader,
+  skipFeeEnforcement: boolean,
 ): Promise<TxSimulationResult> {
   const txContext = new TxContext(chainInfo.chainId, chainInfo.version, gasSettings);
 
@@ -145,6 +147,8 @@ async function optimizeBatch(
     1, // minRevertibleSideEffectCounter
   );
 
+  provingResult.publicInputs.feePayer = from;
+
   const tx = await Tx.create({
     data: provingResult.publicInputs,
     chonkProof: ChonkProof.empty(),
@@ -152,7 +156,7 @@ async function optimizeBatch(
     publicFunctionCalldata: publicFunctionCalldata,
   });
 
-  const publicOutput = await node.simulatePublicCalls(tx, true /* skipFeeEnforcement */);
+  const publicOutput = await node.simulatePublicCalls(tx, skipFeeEnforcement);
 
   return new TxSimulationResult(privateResult, provingResult.publicInputs, publicOutput, undefined);
 }
@@ -167,6 +171,7 @@ async function optimizeBatch(
  * @param chainInfo - Chain information (chainId and version).
  * @param gasSettings - Gas settings for the transaction.
  * @param blockHeader - Block header to use as anchor.
+ * @param skipFeeEnforcement - Whether to skip fee enforcement during simulation.
  * @returns Array of TxSimulationResult, one per batch.
  */
 export async function optimizePublicStaticCalls(
@@ -176,6 +181,7 @@ export async function optimizePublicStaticCalls(
   chainInfo: ChainInfo,
   gasSettings: GasSettings,
   blockHeader: BlockHeader,
+  skipFeeEnforcement: boolean = true,
 ): Promise<TxSimulationResult[]> {
   const batches: FunctionCall[][] = [];
 
@@ -186,7 +192,7 @@ export async function optimizePublicStaticCalls(
   const results: TxSimulationResult[] = [];
 
   for (const batch of batches) {
-    const result = await optimizeBatch(node, batch, from, chainInfo, gasSettings, blockHeader);
+    const result = await optimizeBatch(node, batch, from, chainInfo, gasSettings, blockHeader, skipFeeEnforcement);
     results.push(result);
   }
 

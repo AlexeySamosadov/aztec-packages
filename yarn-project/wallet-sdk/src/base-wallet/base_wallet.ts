@@ -330,6 +330,7 @@ export abstract class BaseWallet implements Wallet {
             chainInfo,
             feeOptions.gasSettings,
             blockHeader,
+            opts.skipFeeEnforcement ?? true,
           )
         : Promise.resolve([]),
       otherCallsExecutionPayload.calls.length > 0
