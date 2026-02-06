@@ -46,8 +46,6 @@ import { Gas, GasSettings } from '@aztec/stdlib/gas';
 import { siloNullifier } from '@aztec/stdlib/hash';
 import type { AztecNode } from '@aztec/stdlib/interfaces/client';
 import {
-  NestedProcessReturnValues,
-  type PublicSimulationOutput,
   type TxExecutionRequest,
   type TxProfileResult,
   TxSimulationResult,
@@ -286,6 +284,14 @@ export abstract class BaseWallet implements Wallet {
     return instance;
   }
 
+  /**
+   * Runs the standard PXE simulation path (account entrypoint, private execution, kernels).
+   * @param executionPayload - The execution payload to simulate.
+   * @param from - The sender address.
+   * @param feeOptions - Fee options for the transaction.
+   * @param skipTxValidation - Whether to skip tx validation.
+   * @param skipFeeEnforcement - Whether to skip fee enforcement.
+   */
   async #simulateTxInternal(
     executionPayload: ExecutionPayload,
     from: AztecAddress,
@@ -297,6 +303,14 @@ export abstract class BaseWallet implements Wallet {
     return this.pxe.simulateTx(txRequest, true /* simulatePublic */, skipTxValidation, skipFeeEnforcement);
   }
 
+  /**
+   * Simulates a transaction, optimizing public static calls by running them directly
+   * on the node while sending the remaining calls through the standard PXE path.
+   * Return values from both paths are merged back in original call order.
+   * @param executionPayload - The execution payload to simulate.
+   * @param opts - Simulation options (from address, fee settings, etc.).
+   * @returns The merged simulation result.
+   */
   async simulateTx(executionPayload: ExecutionPayload, opts: SimulateOptions): Promise<TxSimulationResult> {
     const feeOptions = opts.fee?.estimateGas
       ? await this.completeFeeOptionsForEstimation(opts.from, executionPayload.feePayer, opts.fee?.gasSettings)
@@ -304,19 +318,22 @@ export abstract class BaseWallet implements Wallet {
     const { publicStaticCalls, otherCalls } = extractPublicStaticCalls(executionPayload);
     const otherCallsExecutionPayload = { ...executionPayload, calls: otherCalls.map(orderedCall => orderedCall.call) };
 
+    const chainInfo = await this.getChainInfo();
+    const blockHeader = await this.pxe.debug.getSyncedBlockHeader();
+
     const [publicStaticSimulationResults, otherSimulationResult] = await Promise.all([
       publicStaticCalls.length > 0
-        ? await optimizePublicStaticCalls(
+        ? optimizePublicStaticCalls(
             this.aztecNode,
             publicStaticCalls.map(orderedCall => orderedCall.call),
             opts.from,
-            await this.getChainInfo(),
+            chainInfo,
             feeOptions.gasSettings,
-            await this.pxe.debug.getSyncedBlockHeader(),
+            blockHeader,
           )
         : Promise.resolve([]),
       otherCallsExecutionPayload.calls.length > 0
-        ? await this.#simulateTxInternal(
+        ? this.#simulateTxInternal(
             otherCallsExecutionPayload,
             opts.from,
             feeOptions,

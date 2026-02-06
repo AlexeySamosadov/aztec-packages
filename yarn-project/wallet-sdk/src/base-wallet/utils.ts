@@ -11,7 +11,6 @@ import type { GasSettings } from '@aztec/stdlib/gas';
 import {
   ClaimedLengthArray,
   CountedPublicCallRequest,
-  type Ordered,
   PrivateCircuitPublicInputs,
   PublicCallRequest,
 } from '@aztec/stdlib/kernel';
@@ -29,24 +28,31 @@ import {
   TxSimulationResult,
 } from '@aztec/stdlib/tx';
 
+/** A function call tagged with its position in the original execution payload. */
 interface OrderedFunctionCall {
+  /** The function call. */
   call: FunctionCall;
+  /** The original index of this call in the execution payload. */
   counter: number;
 }
 
 /**
- * Detection: Check if a call is a public static (view) function.
+ * Returns true if the call is a public static (view) function.
+ * @param call - The function call to check.
  */
 export function isPublicStaticCall(call: FunctionCall): boolean {
   return call.type === FunctionType.PUBLIC && call.isStatic === true;
 }
 
 /**
- * Extract public static calls from an execution payload.
- * Returns two arrays: eligible calls for optimization, and other calls.
+ * Separates an execution payload into public static calls (eligible for optimization)
+ * and all other calls, preserving original ordering via counter indices.
+ * @param payload - The execution payload to split.
  */
 export function extractPublicStaticCalls(payload: ExecutionPayload): {
+  /** Public static calls eligible for optimized simulation. */
   publicStaticCalls: OrderedFunctionCall[];
+  /** All other calls (private, public non-static, utility). */
   otherCalls: OrderedFunctionCall[];
 } {
   const publicStaticCalls: OrderedFunctionCall[] = [];
@@ -64,17 +70,16 @@ export function extractPublicStaticCalls(payload: ExecutionPayload): {
 }
 
 /**
- * Optimize a batch of public static calls (up to MAX_ENQUEUED_CALLS_PER_CALL).
+ * Simulates a batch of public static calls by bypassing account entrypoint and private execution,
+ * directly constructing a minimal Tx and calling node.simulatePublicCalls.
  *
- * This is the core optimization: instead of going through account entrypoint
- * and private execution, we directly call node.simulatePublicCalls.
- *
- * @param publicStaticCalls - Array of public static function calls to optimize (max 32)
- * @param from - The account address making the call
- * @param chainInfo - Chain information including chainId and version
- * @param gasSettings - Gas settings for the transaction
- * @param blockHeader - Block header to use as anchor block
- * @returns TxSimulationResult with public return values
+ * @param node - The Aztec node to simulate on.
+ * @param publicStaticCalls - Array of public static function calls (max MAX_ENQUEUED_CALLS_PER_CALL).
+ * @param from - The account address making the calls.
+ * @param chainInfo - Chain information (chainId and version).
+ * @param gasSettings - Gas settings for the transaction.
+ * @param blockHeader - Block header to use as anchor.
+ * @returns TxSimulationResult with public return values.
  */
 async function optimizeBatch(
   node: AztecNode,
@@ -84,13 +89,9 @@ async function optimizeBatch(
   gasSettings: GasSettings,
   blockHeader: BlockHeader,
 ): Promise<TxSimulationResult> {
-  const startTime = Date.now();
-  // Step 1: Build TxContext with real values
   const txContext = new TxContext(chainInfo.chainId, chainInfo.version, gasSettings);
 
-  // Step 2: Encode public function calls as calldata and create PublicCallRequests
   const publicFunctionCalldata: HashedValues[] = [];
-
   for (const call of publicStaticCalls) {
     const calldata = await HashedValues.fromCalldata([call.selector.toField(), ...call.args]);
     publicFunctionCalldata.push(calldata);
@@ -98,17 +99,18 @@ async function optimizeBatch(
 
   const publicCallRequests = makeTuple(MAX_ENQUEUED_CALLS_PER_CALL, i => {
     const call = publicStaticCalls[i];
+    if (!call) {
+      return CountedPublicCallRequest.empty();
+    }
     const publicCallRequest = new PublicCallRequest(from, call.to, call.isStatic, publicFunctionCalldata[i]!.hash);
     // Counter starts at 1 (minRevertibleSideEffectCounter) so all calls are revertible
     return new CountedPublicCallRequest(publicCallRequest, i + 1);
   });
 
-  // Step 3: Create PrivateCircuitPublicInputs with real values and public call requests
-  // makeTuple already creates a properly typed fixed-size array
   const publicCallRequestsArray: ClaimedLengthArray<CountedPublicCallRequest, typeof MAX_ENQUEUED_CALLS_PER_CALL> =
     new ClaimedLengthArray(
       publicCallRequests as Tuple<CountedPublicCallRequest, typeof MAX_ENQUEUED_CALLS_PER_CALL>,
-      publicStaticCalls.length, // claimed length is the actual number of calls
+      publicStaticCalls.length,
     );
 
   const publicInputs = PrivateCircuitPublicInputs.from({
@@ -117,42 +119,32 @@ async function optimizeBatch(
     txContext: txContext,
     publicCallRequests: publicCallRequestsArray,
     startSideEffectCounter: new Fr(0),
-    endSideEffectCounter: new Fr(publicStaticCalls.length + 1), // Cover all counters from 1 to length
+    endSideEffectCounter: new Fr(publicStaticCalls.length + 1),
   });
 
-  // Step 4: Create empty entrypoint - minimal structure with no real execution
+  // Minimal entrypoint structure — no real private execution, just public call requests
   const emptyEntrypoint = new PrivateCallExecutionResult(
-    Buffer.alloc(0), // acir: empty bytecode
-    Buffer.alloc(0), // vk: empty verification key
-    new Map(), // partialWitness: empty
-    publicInputs, // publicInputs: with real anchorBlockHeader, txContext, and publicCallRequests
-    [], // newNotes: no notes
-    new Map(), // noteHashNullifierCounterMap: empty
-    [], // returnValues: no private return values
-    [], // offchainEffects: none
-    [], // preTags: none
-    [], // nestedExecutionResults: no nested calls
-    [], // contractClassLogs: none
+    Buffer.alloc(0),
+    Buffer.alloc(0),
+    new Map(),
+    publicInputs,
+    [],
+    new Map(),
+    [],
+    [],
+    [],
+    [],
+    [],
   );
 
-  // Step 5: Create PrivateExecutionResult with just public call requests
-  const privateResult = new PrivateExecutionResult(
-    emptyEntrypoint,
-    Fr.random(), // firstNullifier
-    publicFunctionCalldata,
-  );
+  const privateResult = new PrivateExecutionResult(emptyEntrypoint, Fr.random(), publicFunctionCalldata);
 
-  // Step 6: Generate simulated proving result
-  // This creates the kernel outputs as if private execution occurred
-  // Note: Cast to any since ContractStore expects a full class instance
-  // but generateSimulatedProvingResult only uses getDebugFunctionName
   const provingResult = await generateSimulatedProvingResult(
     privateResult,
     (_contractAddress: AztecAddress, _functionSelector: FunctionSelector) => Promise.resolve(''),
-    1, // minRevertibleSideEffectCounter - all our calls have counter >= 1
+    1, // minRevertibleSideEffectCounter
   );
 
-  // Step 7: Build Tx from kernel outputs
   const tx = await Tx.create({
     data: provingResult.publicInputs,
     chonkProof: ChonkProof.empty(),
@@ -160,41 +152,33 @@ async function optimizeBatch(
     publicFunctionCalldata: publicFunctionCalldata,
   });
 
-  // Step 8: Simulate public calls on the node with fee enforcement disabled
   const publicOutput = await node.simulatePublicCalls(tx, true /* skipFeeEnforcement */);
 
-  const timing = Date.now() - startTime;
-
-  // Step 9: Return TxSimulationResult with timing
-  return new TxSimulationResult(
-    privateResult,
-    provingResult.publicInputs,
-    publicOutput,
-    undefined, // stats will be populated by caller
-  );
+  return new TxSimulationResult(privateResult, provingResult.publicInputs, publicOutput, undefined);
 }
 
 /**
- * Optimize public static calls by batching into groups of MAX_ENQUEUED_CALLS_PER_CALL.
+ * Optimizes public static calls by splitting them into batches of MAX_ENQUEUED_CALLS_PER_CALL
+ * and simulating each batch directly on the node.
  *
- * @param publicStaticCalls - Array of public static function calls to optimize
- * @param from - The account address making the call
- * @param chainInfo - Chain information including chainId and version
- * @param gasSettings - Gas settings for the transaction
- * @param blockHeader - Block header to use as anchor block
- * @returns Array of TxSimulationResult (one per batch)
+ * @param node - The Aztec node to simulate on.
+ * @param publicStaticCalls - Array of public static function calls to optimize.
+ * @param from - The account address making the calls.
+ * @param chainInfo - Chain information (chainId and version).
+ * @param gasSettings - Gas settings for the transaction.
+ * @param blockHeader - Block header to use as anchor.
+ * @returns Array of TxSimulationResult, one per batch.
  */
 export async function optimizePublicStaticCalls(
   node: AztecNode,
   publicStaticCalls: FunctionCall[],
   from: AztecAddress,
-  chainInfo: any,
+  chainInfo: ChainInfo,
   gasSettings: GasSettings,
   blockHeader: BlockHeader,
 ): Promise<TxSimulationResult[]> {
   const batches: FunctionCall[][] = [];
 
-  // Split into batches of MAX_ENQUEUED_CALLS_PER_CALL
   for (let i = 0; i < publicStaticCalls.length; i += MAX_ENQUEUED_CALLS_PER_CALL) {
     batches.push(publicStaticCalls.slice(i, i + MAX_ENQUEUED_CALLS_PER_CALL));
   }
@@ -210,12 +194,15 @@ export async function optimizePublicStaticCalls(
 }
 
 /**
- * Build the final merged TxSimulationResult from both paths.
+ * Merges simulation results from the normal and optimized (public static) paths,
+ * interleaving return values back into original call order using counter arrays.
+ * Stats are taken from the normal result only (the optimized path doesn't produce them).
  *
- * @param optimizedResults - Results from optimizer batches
- * @param normalResult - Result from normal simulation (null if all calls were optimized)
- * @param orderedReturnValues - Return values merged in original call order
- * @returns A single TxSimulationResult combining both paths
+ * @param otherResult - Result from normal simulation (null if all calls were optimized).
+ * @param otherReturnValuesOrder - Counter indices for the normal simulation return values.
+ * @param optimizedResults - Results from optimized public static call batches.
+ * @param optimizedReturnValuesOrder - Counter indices for the optimized return values.
+ * @returns A single TxSimulationResult with return values in original call order.
  */
 export function buildMergedSimulationResult(
   otherResult: TxSimulationResult | null,
@@ -252,6 +239,6 @@ export function buildMergedSimulationResult(
     baseResult.privateExecutionResult,
     baseResult.publicInputs,
     mergedPublicOutput,
-    otherResult?.stats, // Stats only available from normal simulation
+    otherResult?.stats,
   );
 }
