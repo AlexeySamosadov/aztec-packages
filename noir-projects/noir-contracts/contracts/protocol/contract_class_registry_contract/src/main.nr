@@ -1,18 +1,13 @@
 mod events;
 
 pub contract ContractClassRegistry {
-    use crate::events::{
-        class_published::ContractClassPublished,
-    };
+    use crate::events::class_published::ContractClassPublished;
     use aztec::{
         hash::compute_public_bytecode_commitment,
         oracle::capsules,
         protocol::{
-            constants::{
-                CONTRACT_CLASS_REGISTRY_BYTECODE_CAPSULE_SLOT,
-            },
-            contract_class_id::ContractClassId,
-            traits::{ToField},
+            constants::CONTRACT_CLASS_REGISTRY_BYTECODE_CAPSULE_SLOT,
+            contract_class_id::ContractClassId, traits::ToField,
         },
     };
 
