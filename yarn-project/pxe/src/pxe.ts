@@ -881,7 +881,7 @@ export class PXE {
         if (skipKernels) {
           ({ publicInputs, executionSteps } = await generateSimulatedProvingResult(
             privateExecutionResult,
-            this.contractStore,
+            this.contractStore.getDebugFunctionName,
           ));
         } else {
           // Kernel logic, plus proving of all private functions and kernels.
