@@ -55,7 +55,11 @@ import { ExecutionPayload, mergeExecutionPayloads } from '@aztec/stdlib/tx';
 
 import { inspect } from 'util';
 
-import { buildMergedSimulationResult, extractPublicStaticCalls, optimizePublicStaticCalls } from './utils.js';
+import {
+  buildMergedSimulationResult,
+  extractOptimizablePublicStaticCalls,
+  optimizePublicStaticCalls,
+} from './utils.js';
 
 /**
  * Options to configure fee payment for a transaction
@@ -315,7 +319,7 @@ export abstract class BaseWallet implements Wallet {
     const feeOptions = opts.fee?.estimateGas
       ? await this.completeFeeOptionsForEstimation(opts.from, executionPayload.feePayer, opts.fee?.gasSettings)
       : await this.completeFeeOptions(opts.from, executionPayload.feePayer, opts.fee?.gasSettings);
-    const { publicStaticCalls, otherCalls } = extractPublicStaticCalls(executionPayload);
+    const { publicStaticCalls, otherCalls } = extractOptimizablePublicStaticCalls(executionPayload);
     const otherCallsExecutionPayload = { ...executionPayload, calls: otherCalls.map(orderedCall => orderedCall.call) };
 
     const chainInfo = await this.getChainInfo();

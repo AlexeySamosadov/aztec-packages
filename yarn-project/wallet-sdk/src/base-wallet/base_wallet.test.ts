@@ -24,7 +24,7 @@ import {
 import { type MockProxy, mock } from 'jest-mock-extended';
 
 import { BaseWallet } from './base_wallet.js';
-import { buildMergedSimulationResult, extractPublicStaticCalls } from './utils.js';
+import { buildMergedSimulationResult, extractOptimizablePublicStaticCalls } from './utils.js';
 
 /**
  * Just a construct to test BaseWallet
@@ -103,7 +103,7 @@ function makeTxSimulationResult(
   );
 }
 
-describe('extractPublicStaticCalls', () => {
+describe('extractOptimizablePublicStaticCalls', () => {
   it('correctly splits mixed payloads preserving counter order', async () => {
     const privateCall = await makeFunctionCall(FunctionType.PRIVATE, false, 'transfer');
     const publicStaticCall = await makeFunctionCall(FunctionType.PUBLIC, true, 'balanceOf');
@@ -117,26 +117,28 @@ describe('extractPublicStaticCalls', () => {
       [],
     );
 
-    const { publicStaticCalls, otherCalls } = extractPublicStaticCalls(payload);
+    const { publicStaticCalls, otherCalls } = extractOptimizablePublicStaticCalls(payload);
 
-    expect(publicStaticCalls).toHaveLength(2);
+    // Only publicStaticCall (before the mutating public call) is optimizable.
+    // publicStaticCall2 comes after publicMutatingCall so it goes to otherCalls.
+    expect(publicStaticCalls).toHaveLength(1);
     expect(publicStaticCalls[0].call.name).toBe('balanceOf');
     expect(publicStaticCalls[0].counter).toBe(1);
-    expect(publicStaticCalls[1].call.name).toBe('totalSupply');
-    expect(publicStaticCalls[1].counter).toBe(4);
 
-    expect(otherCalls).toHaveLength(3);
+    expect(otherCalls).toHaveLength(4);
     expect(otherCalls[0].call.name).toBe('transfer');
     expect(otherCalls[0].counter).toBe(0);
     expect(otherCalls[1].call.name).toBe('swap');
     expect(otherCalls[1].counter).toBe(2);
     expect(otherCalls[2].call.name).toBe('compute');
     expect(otherCalls[2].counter).toBe(3);
+    expect(otherCalls[3].call.name).toBe('totalSupply');
+    expect(otherCalls[3].counter).toBe(4);
   });
 
   it('handles empty payload', () => {
     const payload = new ExecutionPayload([], [], []);
-    const { publicStaticCalls, otherCalls } = extractPublicStaticCalls(payload);
+    const { publicStaticCalls, otherCalls } = extractOptimizablePublicStaticCalls(payload);
     expect(publicStaticCalls).toHaveLength(0);
     expect(otherCalls).toHaveLength(0);
   });

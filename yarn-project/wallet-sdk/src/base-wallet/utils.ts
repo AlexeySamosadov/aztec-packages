@@ -47,9 +47,14 @@ export function isPublicStaticCall(call: FunctionCall): boolean {
 /**
  * Separates an execution payload into public static calls (eligible for optimization)
  * and all other calls, preserving original ordering via counter indices.
+ *
+ * Only public static calls that appear before the first mutating (non-static) public call
+ * are eligible for optimization. Any public static calls after a mutating public call must
+ * go through the normal simulation path, since the mutating call may modify state they read.
+ *
  * @param payload - The execution payload to split.
  */
-export function extractPublicStaticCalls(payload: ExecutionPayload): {
+export function extractOptimizablePublicStaticCalls(payload: ExecutionPayload): {
   /** Public static calls eligible for optimized simulation. */
   publicStaticCalls: OrderedFunctionCall[];
   /** All other calls (private, public non-static, utility). */
@@ -58,8 +63,12 @@ export function extractPublicStaticCalls(payload: ExecutionPayload): {
   const publicStaticCalls: OrderedFunctionCall[] = [];
   const otherCalls: OrderedFunctionCall[] = [];
 
+  let seenMutatingPublicCall = false;
   payload.calls.forEach((call, i) => {
-    if (isPublicStaticCall(call)) {
+    if (call.type === FunctionType.PUBLIC && !call.isStatic) {
+      seenMutatingPublicCall = true;
+    }
+    if (!seenMutatingPublicCall && isPublicStaticCall(call)) {
       publicStaticCalls.push({ call, counter: i });
     } else {
       otherCalls.push({ call, counter: i });
