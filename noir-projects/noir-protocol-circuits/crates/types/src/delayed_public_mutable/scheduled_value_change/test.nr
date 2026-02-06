@@ -38,15 +38,19 @@ unconstrained fn assert_time_horizon_invariants(
     let current_at_historical = value_change.get_current_at(historical_timestamp);
     assert_eq(current_at_historical, value_change.get_current_at(time_horizon));
 
-    // The earliest a new change could be scheduled in would be the immediate next timestamp to the historical one. This
-    // should result in the new timestamp of change landing *after* the time horizon, and the current value still not
-    // changing at the previously determined time_horizon.
+    // The earliest a new change could be scheduled would be at the historical timestamp itself (blocks within the
+    // same checkpoint can share timestamps). This should result in the new timestamp of change landing *after* the
+    // time horizon, and the current value still not changing at the previously determined time_horizon.
+    // Note: TEST_DELAY here represents the effective minimum delay (already reduced by 1 from the raw delay).
+    // In production, the raw scheduling delay is effective_delay + 1, so the earliest timestamp_of_change is
+    // historical_timestamp + TEST_DELAY + 1.
+    let raw_delay = TEST_DELAY + 1;
     let new = value_change.pre + value_change.post; // Make sure it's different to both pre and post
     value_change.schedule_change(
         new,
-        historical_timestamp + 1,
-        TEST_DELAY,
-        historical_timestamp + 1 + TEST_DELAY,
+        historical_timestamp,
+        raw_delay,
+        historical_timestamp + raw_delay,
     );
 
     assert(value_change.timestamp_of_change > time_horizon);

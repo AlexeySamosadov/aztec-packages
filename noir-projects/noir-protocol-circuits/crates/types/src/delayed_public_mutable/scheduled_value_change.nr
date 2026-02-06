@@ -70,9 +70,10 @@ impl<T> ScheduledValueChange<T> {
             // Once the timestamp of change has passed (block with timestamp >= timestamp_of_change was mined),
             // the current value (post) will not change unless a new value change is scheduled. This did not happen at
             // the anchor timestamp (or else it would not be greater or equal to the timestamp of change), and
-            // therefore could only happen after the anchor timestamp. The earliest would be the immediate next
-            // timestamp, and so the smallest possible next timestamp of change equals `anchor_timestamp + 1 +
-            // minimum_delay`. Our time horizon is simply the previous timestamp to that one.
+            // therefore could only happen after the anchor timestamp. The earliest scheduling could happen at
+            // the same timestamp as the anchor (blocks within a checkpoint can share timestamps), so the
+            // smallest possible next timestamp of change equals `anchor_timestamp + minimum_delay`. Our time
+            // horizon is simply the previous timestamp to that one.
             //
             //   timestamp of    anchor
             //      change       timestamp          time horizon
