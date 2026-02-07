@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1770194289192,
+  "lastUpdate": 1770453861731,
   "repoUrl": "https://github.com/AztecProtocol/aztec-packages",
   "entries": {
     "Aztec Benchmarks": [
@@ -301,6 +301,48 @@ window.BENCHMARK_DATA = {
           {
             "name": "spartan/ci/network_deploy/aztec_infra",
             "value": 214,
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "tech@aztecprotocol.com",
+            "name": "AztecBot"
+          },
+          "committer": {
+            "email": "tech@aztecprotocol.com",
+            "name": "AztecBot"
+          },
+          "distinct": true,
+          "id": "79b1ee5fe294c977ebcee58ea557d06c1d134b4a",
+          "message": "Merge branch 'next' into merge-train/spartan",
+          "timestamp": "2026-02-06T19:59:34Z",
+          "tree_id": "54919857baff18a1630604c497378355189636ef",
+          "url": "https://github.com/AztecProtocol/aztec-packages/commit/79b1ee5fe294c977ebcee58ea557d06c1d134b4a"
+        },
+        "date": 1770453767263,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "spartan/ci/network_deploy/total",
+            "value": 441,
+            "unit": "seconds"
+          },
+          {
+            "name": "spartan/ci/network_deploy/eth_devnet",
+            "value": 97,
+            "unit": "seconds"
+          },
+          {
+            "name": "spartan/ci/network_deploy/rollup_contracts",
+            "value": 103,
+            "unit": "seconds"
+          },
+          {
+            "name": "spartan/ci/network_deploy/aztec_infra",
+            "value": 232,
             "unit": "seconds"
           }
         ]
